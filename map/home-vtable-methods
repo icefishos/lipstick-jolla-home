@@ -1,0 +1,14 @@
+# Local methods resolved by their C++ vtable positions.
+_ZN20AppSupportDBusClientD1Ev 0x29d8c 0x50
+_ZN20AppSupportDBusClientD2Ev 0x29d8c 0x50
+_ZN11QQmlPrivate11QQmlElementI9FileUtilsED1Ev 0x30b58 0x34
+_ZN11QQmlPrivate11QQmlElementI9FileUtilsED2Ev 0x30b58 0x34
+_ZN11QQmlPrivate11QQmlElementI9FileUtilsED0Ev 0x312e0 0x3c
+_ZN18LipstickOomScoreOpD1Ev 0x3f2e0 0x20
+_ZN18LipstickOomScoreOpD2Ev 0x3f2e0 0x20
+_ZN18LipstickOomScoreOpD0Ev 0x3f300 0x28
+_ZN15PinQueryAdaptorD1Ev 0x42c6c 0x20
+_ZN15PinQueryAdaptorD2Ev 0x42c6c 0x20
+_ZN21NetworkTrafficMonitor17componentCompleteEv 0x46d20 0x12
+_ZN18VoiceCallInterfaceD0Ev.localalias 0x50e5c 0x14
+_ZN15PinQueryAdaptor11qt_metacallEN11QMetaObject4CallEiPPv 0x63ea8 0x52

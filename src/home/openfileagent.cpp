@@ -1,0 +1,310 @@
+#include "openfileagent.h"
+
+#include <QDebug>
+#include <QFileInfo>
+#include <QGuiApplication>
+#include <QMap>
+#include <QQmlError>
+#include <QScreen>
+#include <homewindow.h>
+#include <launcheritem.h>
+#include <launchermodel.h>
+#include <lipstickcompositor.h>
+#include <lipsticknotification.h>
+#include <lipstickqmlpath.h>
+#include <notificationmanager.h>
+#include <mremoteaction.h>
+
+namespace {
+
+void showOpenError(const QString &summary)
+{
+    auto *manager = NotificationManager::instance(true);
+    QVariantHash hints;
+    hints.insert(LipstickNotification::HINT_TRANSIENT, true);
+    manager->Notify(manager->systemApplicationName(), 0, QString(), summary,
+                    QString(), QStringList(), hints, 0);
+}
+
+}
+
+OpenFileAgent::OpenFileAgent(QObject *parent)
+    : QAbstractItemModel(parent)
+{
+    auto *compositor = LipstickCompositor::instance();
+    connect(compositor, &LipstickCompositor::openUrlRequested, this, &OpenFileAgent::openUrl);
+    connect(compositor, &LipstickCompositor::checkMimeSupportedRequested,
+            this, &OpenFileAgent::checkMimeSupported);
+    connect(compositor, &LipstickCompositor::checkUrlSupportedRequested,
+            this, &OpenFileAgent::checkUrlSupported);
+    connect(&m_appSupport, &AppSupportDBusClient::launchersResolved,
+            this, &OpenFileAgent::launchersResolved);
+    connect(&m_appSupport, &AppSupportDBusClient::hasLaunchersResolved,
+            this, &OpenFileAgent::hasLaunchersResolved);
+}
+
+OpenFileAgent::~OpenFileAgent()
+{
+    delete m_window;
+}
+
+QModelIndex OpenFileAgent::index(int row, int column, const QModelIndex &parent) const
+{
+    if (parent.isValid() || row < 0 || row >= m_items.size() || column != 0)
+        return {};
+    return createIndex(row, column);
+}
+
+QModelIndex OpenFileAgent::parent(const QModelIndex &) const
+{
+    return {};
+}
+
+int OpenFileAgent::rowCount(const QModelIndex &parent) const
+{
+    if (parent.isValid())
+        return 0;
+    return m_items.size();
+}
+
+int OpenFileAgent::columnCount(const QModelIndex &parent) const
+{
+    return parent.isValid() ? 0 : 1;
+}
+
+QVariant OpenFileAgent::data(const QModelIndex &index, int role) const
+{
+    const int row = index.row();
+    if (row < 0 || row >= m_items.size())
+        return {};
+    const Item &item = m_items.at(row);
+    if (item.native) {
+        if (role == 0)
+            return item.native->title();
+        if (role == 1)
+            return item.native->iconId();
+    } else if (item.android) {
+        if (role == 0)
+            return item.android->title;
+        if (role == 1)
+            return item.android->icon;
+    }
+    return {};
+}
+
+QHash<int, QByteArray> OpenFileAgent::roleNames() const
+{
+    return {{0, "actionName"}, {1, "actionIcon"}};
+}
+
+QUrl OpenFileAgent::url() const
+{
+    return m_url;
+}
+
+QString OpenFileAgent::displayName() const
+{
+    if (m_url.isLocalFile())
+        return QFileInfo(m_url.toLocalFile()).fileName();
+    return m_url.toString();
+}
+
+bool OpenFileAgent::isFile() const
+{
+    return m_url.isLocalFile();
+}
+
+LauncherModel *OpenFileAgent::launcherModel() const
+{
+    auto *compositor = LipstickCompositor::instance();
+    auto *model = qvariant_cast<LauncherModel *>(compositor->property("launcherModel"));
+    if (!model)
+        qWarning() << "OpenFileAgent unable to get launcher model";
+    return model;
+}
+
+QList<LauncherItem *> OpenFileAgent::itemsForMimeType(const QString &mimeType) const
+{
+    if (auto *model = launcherModel())
+        return model->itemsForMimeType(mimeType);
+    return {};
+}
+
+QList<LauncherItem *> OpenFileAgent::itemsForUrl(const QUrl &url) const
+{
+    if (url.isLocalFile()) {
+        const QString path = url.toLocalFile();
+        return itemsForMimeType(m_mimeDatabase.mimeTypeForFile(path).name());
+    }
+
+    const QString scheme = url.scheme();
+    if (scheme == "http" || scheme == "https") {
+        const auto hostHandlers = itemsForMimeType("x-url-handler/" + url.host());
+        if (!hostHandlers.isEmpty())
+            return hostHandlers;
+    }
+    return itemsForMimeType("x-scheme-handler/" + scheme);
+}
+
+void OpenFileAgent::checkMimeSupported(uint requestId, const QString &mimeType)
+{
+    if (!itemsForMimeType(mimeType).isEmpty())
+        hasLaunchersResolved(requestId, true);
+    else
+        m_appSupport.hasLaunchers(QString(), mimeType, requestId);
+}
+
+void OpenFileAgent::checkUrlSupported(uint requestId, const QUrl &url)
+{
+    if (!itemsForUrl(url).isEmpty()) {
+        hasLaunchersResolved(requestId, true);
+    } else {
+        const QString mimeType = url.isLocalFile()
+                ? m_mimeDatabase.mimeTypeForFile(url.toLocalFile()).name() : QString();
+        m_appSupport.hasLaunchers(url.toString(QUrl::FullyEncoded), mimeType, requestId);
+    }
+}
+
+void OpenFileAgent::hasLaunchersResolved(uint requestId, bool hasLaunchers)
+{
+    LipstickCompositor::instance()->respondSupportCheck(requestId, hasLaunchers);
+}
+
+void OpenFileAgent::openUrl(const QUrl &url)
+{
+    const bool local = url.isLocalFile();
+    const QFileInfo file(local ? QFileInfo(url.toLocalFile()) : QFileInfo());
+    if (local && !file.exists()) {
+        showOpenError(qtTrId("lipstick-jolla-home-la-file_not_found"));
+        return;
+    }
+    if (local && file.size() == 0) {
+        showOpenError(qtTrId("lipstick-jolla-home-la-file_is_empty"));
+        return;
+    }
+
+    auto *model = launcherModel();
+    if (!model)
+        return;
+
+    const QString mimeType = local ? m_mimeDatabase.mimeTypeForUrl(url).name()
+                                  : QLatin1String("x-scheme-handler/") + url.scheme();
+    if (mimeType == QLatin1String("application/x-desktop")) {
+        if (auto *item = model->itemInModel(file.absoluteFilePath()))
+            launch(Item{item, {}}, QStringList());
+        else
+            showOpenError(qtTrId("lipstick-jolla-home-la-file_type_not_supported"));
+        return;
+    }
+
+    m_pendingUrl = url;
+    m_pendingType = mimeType;
+    m_appSupport.resolveLaunchers(url.toString(QUrl::FullyEncoded), local ? mimeType : QString());
+}
+
+void OpenFileAgent::launchersResolved(const QList<AppSupportLauncherItem> &launchers)
+{
+    if (m_pendingUrl.isEmpty())
+        return;
+
+    const bool local = m_pendingUrl.isLocalFile();
+    const QString scheme = m_pendingUrl.scheme();
+    auto nativeHandlers = itemsForMimeType(m_pendingType);
+    if (scheme == QLatin1String("http") || scheme == QLatin1String("https")) {
+        const auto hostHandlers = itemsForMimeType(QLatin1String("x-url-handler/") + m_pendingUrl.host());
+        if (!hostHandlers.isEmpty())
+            nativeHandlers = hostHandlers;
+    }
+
+    QList<Item> handlers;
+    for (auto *handler : nativeHandlers)
+        handlers.append(Item{handler, {}});
+    for (const auto &handler : launchers)
+        handlers.append(Item{{}, std::make_shared<AppSupportLauncherItem>(handler)});
+
+    if (handlers.isEmpty()) {
+        if (local) {
+            showOpenError(qtTrId("lipstick-jolla-home-la-file_type_not_supported").arg(m_pendingType));
+        } else if (scheme == QLatin1String("geo")) {
+            showOpenError(qtTrId("lipstick-jolla-home-la-geo_url_scheme_not_supported"));
+        } else {
+            showOpenError(qtTrId("lipstick-jolla-home-la-url_scheme_not_supported").arg(scheme));
+        }
+    } else if (handlers.size() == 1) {
+        launch(handlers.constFirst(), QStringList{m_pendingUrl.toString()});
+    } else {
+        beginResetModel();
+        m_items = handlers;
+        m_url = m_pendingUrl;
+        endResetModel();
+        emit urlChanged();
+        emit countChanged();
+        showWindow();
+    }
+    m_pendingUrl.clear();
+}
+
+void OpenFileAgent::showWindow()
+{
+    if (!m_window) {
+        m_window = new HomeWindow;
+        m_window->setGeometry(QRect(QPoint(0, 0), QGuiApplication::primaryScreen()->size()));
+        m_window->setCategory("dialog");
+        m_window->setWindowTitle("Open file");
+        m_window->setContextProperty("openFileModel", this);
+        m_window->setSource(QmlPath::to("launcher/OpenFileDialog.qml"));
+        if (m_window->hasErrors()) {
+            qWarning() << "Errors while loading OpenFileDialog.qml:" << m_window->errors();
+            delete m_window;
+            m_window = nullptr;
+            return;
+        }
+        connect(m_window->rootObject(), SIGNAL(hidden()), this, SLOT(closeWindow()));
+    }
+    m_window->rootObject()->setProperty("shouldBeVisible", true);
+    m_window->show();
+}
+
+void OpenFileAgent::closeWindow()
+{
+    if (!m_window)
+        return;
+
+    m_window->hide();
+    delete m_window;
+    m_window = nullptr;
+    beginResetModel();
+    m_items.clear();
+    endResetModel();
+    emit countChanged();
+}
+
+void OpenFileAgent::open(int index)
+{
+    const Item item = m_items.value(index);
+    if (!item.native && !item.android) {
+        qWarning() << "No item data on OpenFileAgent";
+        return;
+    }
+    launch(item, QStringList{m_url.toString()});
+}
+
+void OpenFileAgent::launch(const Item &item, const QStringList &arguments)
+{
+    if (item.native) {
+        QMetaObject::invokeMethod(LipstickCompositor::instance(), "launch",
+                Q_ARG(QVariant, QVariant::fromValue(item.native.data())),
+                Q_ARG(QVariant, QVariant(arguments)));
+    } else if (item.android) {
+        const auto &launcher = *item.android;
+        const QVariantList parameters{
+            "android.intent.action.VIEW", arguments.value(0), launcher.mimeType,
+            launcher.packageName, launcher.activityName, QString(),
+            QVariant::fromValue(QMap<QString, QString>())
+        };
+        const MRemoteAction action("com.jolla.apkd", "/com/jolla/apkd", "com.jolla.apkd",
+                                   "launchIntent", parameters, nullptr);
+        QMetaObject::invokeMethod(LipstickCompositor::instance(), "invokeRemoteAction",
+                Q_ARG(QVariant, QVariant(action.toString())), Q_ARG(QVariant, QVariant(true)));
+    }
+}

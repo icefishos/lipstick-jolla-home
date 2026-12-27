@@ -1,0 +1,7 @@
+_ZN10WindowType18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv 0x66138 0x2
+_ZNK10WindowType10metaObjectEv 0x6613c 0x24
+_ZN10WindowType11qt_metacastEPKc 0x66160 0x30
+_ZN10WindowType11qt_metacallEN11QMetaObject4CallEiPPv 0x66190 0x4
+_ZN10WindowTypeD2Ev 0x66194 0x20
+_ZN10WindowTypeD1Ev 0x66194 0x20
+_ZN10WindowTypeD0Ev 0x661b4 0x28

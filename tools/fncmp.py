@@ -15,7 +15,10 @@ def main():
     want = {}
     if third and third[0] == '@':
         for l in open(third[1:]):
-            n, a, z = l.split(); want.setdefault(n, []).append((int(a, 16), int(z, 16)))
+            fields = l.partition("#")[0].split()
+            if fields:
+                n, a, z = fields
+                want.setdefault(n, []).append((int(a, 16), int(z, 16)))
     else:
         for s in funcs(symf): want.setdefault(s.name, []).append((s['st_value'] & ~1, s['st_size']))
     mask = {}
@@ -36,4 +39,5 @@ def main():
         if good: ok += 1
         else: bad += 1; print('DIFF', s.name, why)
     print('%d equal, %d differ, %d not in reference' % (ok, bad, miss)); return bad
-sys.exit(1 if main() else 0)
+if __name__ == "__main__":
+    sys.exit(1 if main() else 0)

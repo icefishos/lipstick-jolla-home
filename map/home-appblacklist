@@ -1,0 +1,10 @@
+_ZNK12AppBlacklist4listEv 0x29138 0xe
+_ZN12AppBlacklistC2EP7QObject 0x29148 0x330
+_ZN12AppBlacklistC1EP7QObject 0x29148 0x330
+_ZNK12AppBlacklist10metaObjectEv 0x60930 0x24
+_ZN12AppBlacklist18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv 0x60954 0x48
+_ZN12AppBlacklist11qt_metacastEPKc 0x6099c 0x30
+_ZN12AppBlacklist11qt_metacallEN11QMetaObject4CallEiPPv 0x609cc 0x74
+_ZN12AppBlacklistD2Ev 0x60a40 0x28
+_ZN12AppBlacklistD1Ev 0x60a40 0x28
+_ZN12AppBlacklistD0Ev 0x60a68 0x30

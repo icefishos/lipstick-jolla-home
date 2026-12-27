@@ -1,0 +1,9 @@
+_ZN12LauncherViewC1EP7QObject 0x34104 0x3e8
+_ZN12LauncherViewC2EP7QObject 0x34104 0x3e8
+_ZN12LauncherViewD1Ev 0x340c8 0x20
+_ZN12LauncherViewD2Ev 0x340c8 0x20
+_ZN12LauncherViewD0Ev 0x340e8 0x14
+_ZNK12LauncherView10metaObjectEv 0x61008 0x24
+_ZN12LauncherView11qt_metacastEPKc 0x6102c 0x30
+_ZN12LauncherView11qt_metacallEN11QMetaObject4CallEiPPv 0x6105c 0x4
+_ZN12LauncherView18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv 0x61004 0x2

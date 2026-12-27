@@ -1,0 +1,143 @@
+#include "coveractionmodel.h"
+
+#include <QDBusConnection>
+#include <QDBusMessage>
+#include <QDBusPendingCall>
+#include <QDebug>
+#include <QQmlInfo>
+#include <QWaylandSurface>
+#include <lipstickcompositor.h>
+#include <lipstickcompositorwindow.h>
+
+CoverActionModel::CoverActionModel(QObject *parent)
+    : QAbstractListModel(parent)
+    , m_window(0)
+    , m_background(false)
+{
+}
+
+CoverActionModel::~CoverActionModel() = default;
+
+int CoverActionModel::rowCount(const QModelIndex &) const
+{
+    return m_actions.size();
+}
+
+QVariant CoverActionModel::data(const QModelIndex &index, int role) const
+{
+    const int row = index.row();
+    if (row >= 0 && row < m_actions.size()) {
+        if (role == Qt::UserRole + 1)
+            return m_actions.at(row).iconSource;
+        if (role == Qt::UserRole + 2)
+            return row;
+    }
+    return QVariant();
+}
+
+int CoverActionModel::window() const
+{
+    return m_window;
+}
+
+int CoverActionModel::count() const
+{
+    return m_actions.size();
+}
+
+bool CoverActionModel::background() const
+{
+    return m_background;
+}
+
+QHash<int, QByteArray> CoverActionModel::roleNames() const
+{
+    QHash<int, QByteArray> roles;
+    roles[Qt::UserRole + 1] = "iconSource";
+    roles[Qt::UserRole + 2] = "id";
+    return roles;
+}
+
+void CoverActionModel::trigger(int id)
+{
+    if (id < 0 || id >= m_actions.size())
+        return;
+
+    const Action action = m_actions.at(id);
+    QString path = action.service;
+    path.replace(".", "/");
+    path.remove(QLatin1Char('-'));
+    path.prepend("/");
+    qDebug() << QString("About to call %1 %2 %3").arg(path).arg(action.method).arg(action.argument);
+
+    QDBusMessage message = QDBusMessage::createMethodCall(action.service, path, "", action.method);
+    message.setArguments(QList<QVariant>() << QVariant(action.argument));
+    QDBusConnection::sessionBus().asyncCall(message);
+}
+
+void CoverActionModel::update()
+{
+    beginResetModel();
+    qDebug() << "Clearing model";
+    const int previousCount = m_actions.count();
+    m_actions.clear();
+
+    if (m_surface) {
+        const QVariant value = m_surface->windowProperties().value("_APP_COVER_ACTION");
+        const QStringList fields = value.toString().split("\n");
+        if (fields.size() > 4 && (fields.size() - 1) % 4 == 0) {
+            for (int i = 1; i < fields.size(); i += 4) {
+                const Action action{fields.at(i - 1), fields.at(i), fields.at(i + 1).toInt(),
+                                    QUrl(fields.at(i + 2))};
+                m_actions.append(action);
+                qDebug() << QString("Added action: %1 %2").arg(m_actions.count() - 1).arg(action.iconSource.toString());
+            }
+            const bool background = QVariant(fields.last()).toBool();
+            if (m_background != background) {
+                m_background = background;
+                emit backgroundChanged();
+            }
+        } else {
+            qDebug() << "Bad action:" << value.toString();
+        }
+    }
+
+    if (previousCount != m_actions.count())
+        emit countChanged();
+    endResetModel();
+}
+
+void CoverActionModel::surfacePropertyChanged(const QString &name)
+{
+    if (name == QLatin1String("_APP_COVER_ACTION"))
+        update();
+}
+
+void CoverActionModel::setWindow(int window)
+{
+    if (m_window == window)
+        return;
+
+    m_window = window;
+    if (m_surface) {
+        disconnect(m_surface, SIGNAL(windowPropertyChanged(QString,QVariant)),
+                   this, SLOT(surfacePropertyChanged(QString)));
+    }
+
+    LipstickCompositor *compositor = LipstickCompositor::instance();
+    if (!compositor)
+        qWarning("CoverActionModel: No compositor present");
+
+    auto *item = compositor && m_window
+        ? qobject_cast<LipstickCompositorWindow *>(compositor->windowForId(m_window))
+        : nullptr;
+
+    m_surface = item ? item->surface() : nullptr;
+    if (m_surface) {
+        connect(m_surface, SIGNAL(windowPropertyChanged(QString,QVariant)),
+                this, SLOT(surfacePropertyChanged(QString)), Qt::QueuedConnection);
+        connect(m_surface, SIGNAL(destroyed()), this, SLOT(update()));
+    }
+    emit windowChanged();
+    update();
+}

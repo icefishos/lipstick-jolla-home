@@ -1,0 +1,23 @@
+# The ! suffix marks literal loads with all downstream uses listed.
+# Function, encoding, literal load, PC add, and string address adds as function-relative offsets.
+_ZN13PinQueryAgent20enabledModemsChangedE11QStringList ascii! 0x52 0x5a 0x60 0x6e
+_ZN13PinQueryAgent10modemAddedERK7QString ascii! 0x36 0x42 0x4c 0x50 0x6e 0x8a 0xa2 0xa6
+_ZN13PinQueryAgent11closeWindowEv ascii! 0x4 0xa 0x12 0x16 0x2c
+_ZN9QtPrivate18QFunctorSlotObjectIZN13PinQueryAgentC4EP7QObjectEUlibE_Li2ENS_4ListIJibEEEvE4implEiPNS_15QSlotObjectBaseES3_PPvPb qstring! 0x4e 0x56 0x58
+_ZN9QtPrivate18QFunctorSlotObjectIZN13PinQueryAgentC4EP7QObjectEUlibE_Li2ENS_4ListIJibEEEvE4implEiPNS_15QSlotObjectBaseES3_PPvPb qstring! 0x9c 0xa4 0xa6
+_ZN13PinQueryAgentC1EP7QObject ascii! 0x124 0x12a 0x12c
+_ZN13PinQueryAgentC1EP7QObject ascii! 0x176 0x17c 0x17e
+_ZN13PinQueryAgentC1EP7QObject qstring! 0x3f4 0x3fa 0x3fe
+_ZN13PinQueryAgentC1EP7QObject qstring! 0x436 0x43e 0x440
+_ZN13PinQueryAgentC1EP7QObject qstring! 0x498 0x49e 0x4a2
+_ZN13PinQueryAgentC1EP7QObject ascii! 0x546 0x552 0x554 0x558
+_ZN13PinQueryAgentC1EP7QObject ascii! 0x568 0x574 0x576 0x558
+_ZN13PinQueryAgentC2EP7QObject ascii! 0x124 0x12a 0x12c
+_ZN13PinQueryAgentC2EP7QObject ascii! 0x176 0x17c 0x17e
+_ZN13PinQueryAgentC2EP7QObject qstring! 0x3f4 0x3fa 0x3fe
+_ZN13PinQueryAgentC2EP7QObject qstring! 0x436 0x43e 0x440
+_ZN13PinQueryAgentC2EP7QObject qstring! 0x498 0x49e 0x4a2
+_ZN13PinQueryAgentC2EP7QObject ascii! 0x546 0x552 0x554 0x558
+_ZN13PinQueryAgentC2EP7QObject ascii! 0x568 0x574 0x576 0x558
+_ZN22OfonoErrorNotificationC1EP7QObject qstring! 0x18 0x24 0x26
+_ZN22OfonoErrorNotificationC2EP7QObject qstring! 0x18 0x24 0x26

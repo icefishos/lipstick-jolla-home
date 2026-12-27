@@ -1,0 +1,10 @@
+_ZNK10AppControl15isUninstallableE7QString 0x45050 0x22
+_ZN10AppControlC1EP7QObject 0x45074 0x24c
+_ZN10AppControlC2EP7QObject 0x45074 0x24c
+_ZNK10AppControl10metaObjectEv 0x644e8 0x24
+_ZN10AppControl18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv 0x6450c 0xa6
+_ZN10AppControl11qt_metacastEPKc 0x645b4 0x30
+_ZN10AppControl11qt_metacallEN11QMetaObject4CallEiPPv 0x645e4 0x3a
+_ZN10AppControlD0Ev 0x64620 0xac
+_ZN10AppControlD1Ev 0x646cc 0xa4
+_ZN10AppControlD2Ev 0x646cc 0xa4

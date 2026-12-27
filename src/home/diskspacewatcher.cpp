@@ -1,0 +1,152 @@
+#include "diskspacewatcher.h"
+
+#include <QDBusConnection>
+#include <QDebug>
+#include <QStorageInfo>
+#include <QTimer>
+#include <cerrno>
+#include <lipsticknotification.h>
+#include <mremoteaction.h>
+#include <notificationmanager.h>
+#include <sys/quota.h>
+#include <sys/stat.h>
+#include <sys/sysmacros.h>
+#include <unistd.h>
+
+namespace {
+
+const char notificationCategory[] = "x-jolla.lipstick.diskspace";
+
+}
+
+DiskSpaceWatcher::DiskSpaceWatcher(QObject *parent)
+    : QObject(parent)
+    , m_notifications(NotificationManager::instance(true))
+    , m_notificationId(0)
+{
+    if (!QDBusConnection::systemBus().connect(QStringLiteral("com.nokia.diskmonitor"),
+            QStringLiteral("/com/nokia/diskmonitor/signal"), QStringLiteral("com.nokia.diskmonitor.signal"),
+            QStringLiteral("disk_space_state_ind"), this, SLOT(handleDiskMonitorWarning(QString,int)))) {
+        qWarning() << "Unable to connect to disk space monitor service";
+    }
+    if (!QDBusConnection::systemBus().connect(QString(), QStringLiteral("/"),
+            QStringLiteral("com.system.quota.warning"), QStringLiteral("warning"),
+            this, SLOT(handleQuotaWarning(quint32,quint64,quint32,quint32,quint32,quint64)))) {
+        qWarning() << "Unable to connect to quota nld signal";
+    }
+
+    const auto previous = m_notifications->GetNotificationsByCategory(QLatin1String(notificationCategory)).notifications();
+    for (const auto *notification : previous)
+        m_notifications->CloseNotification(notification->id());
+
+    connect(m_notifications, &NotificationManager::NotificationClosed, this,
+            [this](uint id, uint reason) { notificationClosed(id, reason); });
+    QTimer::singleShot(0, this, [this] { initializeQuota(); });
+}
+
+DiskSpaceWatcher::~DiskSpaceWatcher() = default;
+
+void DiskSpaceWatcher::notificationClosed(uint id, uint)
+{
+    if (m_notificationId == id)
+        m_notificationId = 0;
+}
+
+void DiskSpaceWatcher::handleDiskMonitorWarning(const QString &path, int state)
+{
+    updateState(path, state, DiskMonitor);
+}
+
+void DiskSpaceWatcher::handleQuotaWarning(quint32 quotaType, quint64 excessId, quint32 warningType,
+                                         quint32 devMajor, quint32 devMinor, quint64)
+{
+    const QString path = m_devices.value(qMakePair(devMajor, devMinor));
+    if (path.isEmpty() || quotaType != USRQUOTA || excessId != getuid())
+        return;
+
+    switch (warningType) {
+    case QUOTA_NL_BHARDWARN:
+    case QUOTA_NL_BSOFTLONGWARN:
+    case QUOTA_NL_BSOFTWARN:
+    case QUOTA_NL_BHARDBELOW:
+        updateState(path, Warning, Quota);
+        break;
+    case QUOTA_NL_BSOFTBELOW:
+        updateState(path, Normal, Quota);
+        break;
+    }
+}
+
+void DiskSpaceWatcher::updateState(const QString &path, int state, Cause cause)
+{
+    qDebug() << "Low disk space change on path:" << path << "state:" << state << "cause:" << cause;
+    const int current = m_warnings.value(path, None);
+    const int next = state > Normal ? current | cause : current & ~cause;
+    if (next)
+        m_warnings.insert(path, next);
+    else if (current)
+        m_warnings.remove(path);
+
+    if (m_warnings.isEmpty())
+        closeWarning();
+    else
+        showWarning();
+}
+
+void DiskSpaceWatcher::closeWarning()
+{
+    if (m_notificationId) {
+        const uint id = m_notificationId;
+        m_notificationId = 0;
+        m_notifications->CloseNotification(id);
+    }
+}
+
+void DiskSpaceWatcher::showWarning()
+{
+    if (m_notificationId)
+        return;
+
+    const QString summary = qtTrId("lipstick_jolla-low_disk_space_warning");
+    const MRemoteAction action(QStringLiteral("com.jolla.settings"), QStringLiteral("/com/jolla/settings/ui"),
+                               QStringLiteral("com.jolla.settings.ui"), QStringLiteral("showPage"),
+                               {QStringLiteral("system_settings/system/storage")});
+    const QVariantHash hints{
+        {LipstickNotification::HINT_CATEGORY, QLatin1String(notificationCategory)},
+        {LipstickNotification::HINT_URGENCY, 2},
+        {LipstickNotification::HINT_USER_REMOVABLE, false},
+        {LipstickNotification::HINT_PREVIEW_SUMMARY, summary},
+        {QString::fromLatin1(LipstickNotification::HINT_REMOTE_ACTION_PREFIX) + QStringLiteral("default"), action.toString()},
+    };
+    m_notificationId = m_notifications->Notify(m_notifications->systemApplicationName(), m_notificationId,
+            QStringLiteral("icon-lock-warning"), summary, QString(), QStringList(), hints, -1);
+}
+
+void DiskSpaceWatcher::checkQuota(const QString &path)
+{
+    const QByteArray device = QStorageInfo(path).device();
+    struct dqblk quota {};
+    if (quotactl(QCMD(Q_GETQUOTA, USRQUOTA), device.constData(), getuid(), reinterpret_cast<char *>(&quota)) < 0) {
+        if (errno != ENOSYS && errno != ESRCH)
+            qWarning() << "Error fetching quota information for" << path;
+        return;
+    }
+    const quint64 blocks = quota.dqb_curspace / 1024;
+    if ((quota.dqb_bsoftlimit && blocks >= quota.dqb_bsoftlimit)
+            || (quota.dqb_bhardlimit && blocks >= quota.dqb_bhardlimit)) {
+        updateState(path, Warning, Quota);
+    }
+}
+
+void DiskSpaceWatcher::initializeQuota()
+{
+    const QString path = QStringLiteral("/home");
+    const QByteArray device = QStorageInfo(path).device();
+    struct stat status {};
+    if (stat(device.constData(), &status) == 0) {
+        m_devices.insert(qMakePair(quint32(major(status.st_rdev)), quint32(minor(status.st_rdev))), path);
+    } else {
+        qWarning() << "Could not get dev numbers for" << path << "Can not react to quota changes!";
+    }
+    checkQuota(path);
+}
