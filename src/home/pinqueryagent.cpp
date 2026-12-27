@@ -288,10 +288,11 @@ bool PinQueryAgent::selectSim()
     } else {
         m_simStatus = SimReady;
         for (auto it = m_simManagers.begin(); it != m_simManagers.end(); ++it) {
+            auto *sim = it.value();
             if ((!m_requestedPath.isEmpty() && it.key() != m_requestedPath)
-                    || m_skippedModems.contains(it.key()) || !it.value()->present())
+                    || m_skippedModems.contains(it.key()) || !sim->present())
                 continue;
-            const auto pin = it.value()->pinRequired();
+            const auto pin = sim->pinRequired();
             if (pin == QOfonoSimManager::SimPin || pin == QOfonoSimManager::SimPuk) {
                 m_path = it.key();
                 m_simName = m_simInfo.value(it.key())->serviceProviderName();

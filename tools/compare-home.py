@@ -365,6 +365,57 @@ def pooled_string_references(data, address, groups, pools):
             yield load, pc_add, word, wide, complete, tuple(references)
 
 
+def thumb_literal_load(data, base, offset, width):
+    first, = struct.unpack_from("<H", data, offset)
+    pc = (base + offset + 4) & ~3
+    if width == 2 and first & 0xF800 == 0x4800:
+        return first & 0xFF00, pc - base + (first & 255) * 4
+    if width == 4:
+        second, = struct.unpack_from("<H", data, offset + 2)
+        if first == 0xF8DF:
+            return (first, second & 0xF000), pc - base + (second & 0xFFF)
+        if first == 0xEDDF and second & 0x0F00 in (0x0A00, 0x0B00):
+            return (first, second & 0xFF00), pc - base + (second & 255) * 4
+    return None
+
+
+def normalize_pool_alignment(code, reference, address, layout):
+    if layout is None or len(code) - len(reference) != 4:
+        return None
+    base, pool = layout
+    pad = pool - 4
+    if (pad < 4 or (base + pool) % 8 or (address + pad) % 8
+            or code[pad:pool] != b"\xaf\xf3\x00\x80"):
+        return None
+
+    # The extra padding follows the last unconditional Thumb branch.
+    last_offset = pad - 2
+    last, = struct.unpack_from("<H", code, last_offset)
+    if last == 0xBF00:
+        last_offset -= 2
+        last, = struct.unpack_from("<H", code, last_offset)
+    if last & 0xF800 != 0xE000:
+        return None
+    displacement = ((last & 0x7FF) ^ 0x400) - 0x400
+    if not 0 <= last_offset + 4 + displacement * 2 < pad:
+        return None
+
+    normalized = bytearray(code[:pad] + code[pool:])
+    shifted_loads = 0
+    for offset, width in thumb_instructions(code, 0, pad, [(0, "$t")]):
+        original = thumb_literal_load(code, base, offset, width)
+        if original is None:
+            continue
+        opcode, target = original
+        if not pool <= target <= len(code) - 4:
+            return None
+        if thumb_literal_load(reference, address, offset, width) != (opcode, target - 4):
+            return None
+        normalized[offset:offset + width] = reference[offset:offset + width]
+        shifted_loads += 1
+    return (normalized, pool) if shifted_loads else None
+
+
 def read_objects(directory, names, string_groups):
     candidates = defaultdict(list)
     for path in sorted(directory.glob("*.o")):
@@ -427,17 +478,37 @@ def read_objects(directory, names, string_groups):
                     data, start, string_groups.get(symbol.name, ()), pools[index]))
                 relative_functions = frozenset(offset - start for offset in thumb_relatives[index]
                                                if start <= offset < end)
+                markers = [(offset, mode) for offset, mode in mapping_symbols[index]
+                           if start < offset < end]
+                pool_layout = None
+                if len(markers) == 1 and markers[0][1] == "$d":
+                    pool_layout = (start, markers[0][0] - start)
                 candidates[symbol.name].append((
                     path.name, data, sorted(relocations), branches, strings, prefixes,
-                    pooled_strings, relative_functions))
+                    pooled_strings, relative_functions, pool_layout))
     return candidates
 
 
 def compare(candidate, reference, address, targets, imports, rodata, got=None):
-    _, code, relocs, branches, strings, prefixes, pooled_strings, relative_functions = candidate
+    (_, code, relocs, branches, strings, prefixes, pooled_strings,
+     relative_functions, pool_layout) = candidate
+    alignment_note = ""
     if len(code) != len(reference):
-        return "size-diff", f"{len(code)} != {len(reference)}"
-
+        result = normalize_pool_alignment(code, reference, address, pool_layout)
+        original_size = len(code)
+        if result is None:
+            return "size-diff", f"{original_size} != {len(reference)}"
+        code, pool = result
+        complete_words = {word for _, _, word, _, complete, _ in pooled_strings if complete}
+        if (strings or prefixes or any(pool - 4 <= offset < pool for offset, *_ in relocs)
+                or any(offset >= pool and (kind != ARM_REL32 or offset not in complete_words)
+                       for offset, kind, _, _ in relocs)):
+            return "size-diff", f"{original_size} != {len(reference)}"
+        relocs = [(offset - 4 if offset >= pool else offset, kind, name, external)
+                  for offset, kind, name, external in relocs]
+        pooled_strings = [(load, pc_add, word - 4 if word >= pool else word, wide, complete, refs)
+                          for load, pc_add, word, wide, complete, refs in pooled_strings]
+        alignment_note = "literal-pool alignment"
     normalized = bytearray(code)
     unresolved = Counter()
     unresolved_data = set()
@@ -563,7 +634,7 @@ def compare(candidate, reference, address, targets, imports, rodata, got=None):
             return "instruction-diff", f"first difference at +0x{offset:x}"
     if unresolved:
         return "masked-match", ", ".join(f"{n} {kind}" for kind, n in sorted(unresolved.items()))
-    return "verified-match", ""
+    return "verified-match", alignment_note
 
 
 def add_thumb_veneers(symbols, text_index, text_start, data, targets):

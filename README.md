@@ -257,11 +257,13 @@ Modem insertion and window close now match after checking the strings
 loaded through their shared literal bases. Both constructor variants
 verify, including their callback targets and configuration strings. The
 ready, SIM-list, timeout, and SIM-presence connections also match their
-generated dispatch functions. The enabled modem callback has a remaining
-literal-pool alignment difference. The subscriber identity handler writes
+generated dispatch functions. The enabled modem callback also verifies
+after checking the aligned literal loads and their data. The subscriber
+identity handler writes
 the per-modem settings value as in the reference, with a remaining
-instruction size difference. Warning-window setup, SIM selection, and
-its signal dispatch wrapper also still differ. Modem transitions, request
+instruction size difference. The SIM selector has the reference size,
+with its first instruction difference in the PIN-type comparison.
+Warning-window setup and the signal dispatch wrapper also still differ. Modem transitions, request
 ordering and dialog behavior still need a running compositor.
 
 Run `.venv/bin/python tools/compare-home.py > build/home/comparison.tsv`
@@ -274,13 +276,16 @@ identify additional Thumb instructions that load strings from a shared
 base address. The comparator checks the string bytes before normalizing
 each address offset. Entries marked complete account for every use
 of the literal, so those relocations can be verified. Relative pointers
-to Thumb functions are checked against the mapped destinations. It separates matches with
+to Thumb functions are checked against the mapped destinations. For a
+trailing pool with one extra four-byte alignment instruction, the check
+also requires that each decoded PC-relative load reach the same payload
+after shifting the pool. It separates matches with
 unchecked data relocations or unresolved branch targets from verified
 matches. Rows count symbol aliases and candidate objects separately. Unwind
 and dynamic symbols supply additional entry addresses from the stripped ELF,
 and the inventory may miss entries that lack both.
 
-The current object report has 884 verified matches, 247 masked matches,
+The current object report has 885 verified matches, 247 masked matches,
 278 differences and 218 known entries without a map. OfonoErrorNotification now
 matches at all fourteen mapped rows with unresolved data fields masked.
 Both constructor variants verify, including their configuration key and
@@ -305,7 +310,7 @@ relocations still count as masked. The regular build selects the matching
 storage listener definitions for the three map helpers that also appear in
 moc output.
 
-The linked report has 882 verified rows, 243 masked rows, 217
+The linked report has 883 verified rows, 243 masked rows, 216
 differences and 218 known entries without a map. Exported Qt helpers are mapped from the reference symbol
 table, with separate addresses recorded for verified local clones.
 
