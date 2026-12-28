@@ -223,3 +223,5 @@ _Z18scoreCommandForPidiRK7QStringb ascii! 0x1c2 0x1c6 0x1c8
 _Z18scoreCommandForPidiRK7QStringb ascii! 0x2d8 0x2dc 0x2de
 _ZN18VoiceCallInterfaceC1ERK7QStringS2_RK15QDBusConnectionP7QObject ascii! 0x8 0xe 0xe
 _ZN18VoiceCallInterfaceC2ERK7QStringS2_RK15QDBusConnectionP7QObject ascii! 0x8 0xe 0xe
+_ZN15PinQueryAdaptor11qt_metacastEPKc ascii! 0x6 0xc 0xe
+_ZN16VoicecallAdaptor11qt_metacastEPKc ascii! 0x6 0xc 0xe

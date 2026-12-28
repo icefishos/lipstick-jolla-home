@@ -1,4 +1,5 @@
 #include "pinqueryagent.h"
+#include "pinqueryadaptor.h"
 
 #include <QDBusConnection>
 #include <QDBusConnectionInterface>

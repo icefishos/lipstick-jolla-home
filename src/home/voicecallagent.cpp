@@ -1,4 +1,5 @@
 #include "voicecallagent.h"
+#include "voicecalladaptor.h"
 
 #include <QDBusConnectionInterface>
 #include <QDBusServiceWatcher>

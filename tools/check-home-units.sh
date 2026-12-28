@@ -43,11 +43,18 @@ for name; do
         continue
     fi
 
-    bwrap --ro-bind "$sdk" / --dev /dev --proc /proc --ro-bind /srv /srv \
-        --bind /home /home --chdir "$PWD" /usr/lib/qt5/bin/moc \
-        -I"$Q" -I"$Q/QtQml" -I"$Q/QtQuick" -I"$Q/QtCore" -I"$Q/QtDBus" -I"$Q/QtCompositor" -I"$T/usr/include/lipstick-qt5" "$source_path.h" -o "$out/moc_$name.cpp"
-    compile "$out/moc_$name.cpp" "$out/moc_$name.o"
-    compare "$out/moc_$name.o" "$name"
+    moc_names=("$name")
+    case "$name" in
+        pinqueryagent) moc_names+=(pinqueryadaptor) ;;
+        voicecallagent) moc_names+=(voicecalladaptor) ;;
+    esac
+    for moc_name in "${moc_names[@]}"; do
+        bwrap --ro-bind "$sdk" / --dev /dev --proc /proc --ro-bind /srv /srv \
+            --bind /home /home --chdir "$PWD" /usr/lib/qt5/bin/moc \
+            -I"$Q" -I"$Q/QtQml" -I"$Q/QtQuick" -I"$Q/QtCore" -I"$Q/QtDBus" -I"$Q/QtCompositor" -I"$T/usr/include/lipstick-qt5" "$PWD/src/home/$moc_name.h" -o "$out/moc_$moc_name.cpp"
+        compile "$out/moc_$moc_name.cpp" "$out/moc_$moc_name.o"
+        compare "$out/moc_$moc_name.o" "$name"
+    done
 done
 
 .venv/bin/python tools/inventory-home.py "$reference" > "$out/functions.tsv"
