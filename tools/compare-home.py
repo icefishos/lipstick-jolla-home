@@ -562,6 +562,12 @@ def compare(candidate, reference, address, targets, imports, rodata, got=None):
             destination = ((pointer & ~1) - addend) & 0xFFFFFFFF
             if not pointer & 1 or destination not in targets[name]:
                 return "data-target-diff", f"relative Thumb target for {name} differs at +0x{offset:x}"
+        elif got is not None and kind == ARM_REL32 and name in got[3]:
+            addend, = struct.unpack_from("<i", code, offset)
+            displacement, = struct.unpack_from("<i", reference, offset)
+            target = (address + offset + displacement - addend) & 0xFFFFFFFF
+            if target not in got[3][name]:
+                return "data-target-diff", f"relative data target for {name} differs at +0x{offset:x}"
         elif kind in DATA_RELOCATIONS:
             unresolved_data.add(offset)
         else:
@@ -731,6 +737,16 @@ def main():
         rodata_section = elf.get_section_by_name(".rodata")
         rodata = (rodata_section["sh_addr"], rodata_section.data())
         got = got_targets(elf)
+        data_map = Path("map/data-targets")
+        if got is not None and data_map.exists():
+            data_sections = [section for section in elf.iter_sections()
+                             if section.name in (".data", ".bss")]
+            for name, entries in load_mappings([data_map]).items():
+                for address, size in entries:
+                    if not any(section["sh_addr"] <= address < address + size
+                               <= section["sh_addr"] + section["sh_size"] for section in data_sections):
+                        parser.error(f"{name} map entry 0x{address:x} is outside .data and .bss")
+                    got[3][name].add(address)
         for symbol in funcs(elf):
             if symbol["st_shndx"] != "SHN_UNDEF":
                 targets.setdefault(symbol.name, set()).add(symbol["st_value"] & ~1)

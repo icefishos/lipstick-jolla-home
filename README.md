@@ -227,7 +227,8 @@ run on a compositor.
 OpenFileAgent uses the compositor's launcher model for native dispatch and
 support checks. The AppInfo registration helper is emitted out of line,
 as in the shipped executable. The list marshaller, metatype registration
-and converter match with some data relocations masked. The transient
+and converter verify, including their string literals and metatype cache
+references. The transient
 D-Bus error filter verifies, including the startup error text. AppSupportDBusClient queries com.jolla.apkd, emits resolved
 launchers and support results, and supplies Android entries for the chooser.
 Android selection constructs the launchIntent remote action. An isolated ARM
@@ -279,7 +280,8 @@ identify additional Thumb instructions that load strings from a shared
 base address. The comparator checks the string bytes before normalizing
 each address offset. Entries marked complete account for every use
 of the literal, so those relocations can be verified. Relative pointers
-to Thumb functions are checked against the mapped destinations. For a
+to Thumb functions are checked against the mapped destinations. The data
+map supplies verified reference addresses for selected local objects. For a
 trailing pool with one extra four-byte alignment instruction, the check
 also requires that each decoded PC-relative load reach the same payload
 after shifting the pool. It separates matches with
@@ -288,7 +290,7 @@ matches. Rows count symbol aliases and candidate objects separately. Unwind
 and dynamic symbols supply additional entry addresses from the stripped ELF,
 and the inventory may miss entries that lack both.
 
-The current object report has 936 verified matches, 249 masked matches,
+The current object report has 939 verified matches, 246 masked matches,
 276 differences and 188 known entries without a map. OfonoErrorNotification now
 matches at all fourteen mapped rows with unresolved data fields masked.
 Both constructor variants verify, including their configuration key and
@@ -313,7 +315,7 @@ relocations still count as masked. The regular build selects the matching
 storage listener definitions for the three map helpers that also appear in
 moc output.
 
-The linked report has 934 verified rows, 245 masked rows, 215
+The linked report has 937 verified rows, 242 masked rows, 215
 differences and 188 known entries without a map. Exported Qt helpers are mapped from the reference symbol
 table, with separate addresses recorded for verified local clones.
 

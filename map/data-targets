@@ -1,0 +1,8 @@
+# The AppInfo cache is shared by the converter, marshaller and registration code.
+_ZZN11QMetaTypeIdI7AppInfoE14qt_metatype_idEvE11metatype_id 0x915e4 0x4
+_ZZN11QMetaTypeIdI5QListI7AppInfoEE14qt_metatype_idEvE11metatype_id 0x915e0 0x4
+_ZZN11QMetaTypeIdIN17QtMetaTypePrivate23QSequentialIterableImplEE14qt_metatype_idEvE11metatype_id 0x915e8 0x4
+_ZGVZN9QtPrivate19ValueTypeIsMetaTypeI5QListI7AppInfoELb1EE17registerConverterEiE1f 0x915d4 0x4
+_ZZN9QtPrivate19ValueTypeIsMetaTypeI5QListI7AppInfoELb1EE17registerConverterEiE1f 0x915d8 0x8
+# The converter registers its destructor with this DSO handle.
+__dso_handle 0x915cc 0x4
