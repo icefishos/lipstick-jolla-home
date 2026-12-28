@@ -9,15 +9,6 @@
 
 namespace {
 
-bool groupPrecedes(const NotificationGroup *a, const NotificationGroup *b)
-{
-    if (a->priority() != b->priority())
-        return a->priority() > b->priority();
-    if (a->timestampMilliseconds() != b->timestampMilliseconds())
-        return a->timestampMilliseconds() > b->timestampMilliseconds();
-    return a->latestNotificationId() > b->latestNotificationId();
-}
-
 [[gnu::noinline]]
 int findInsertionRow(const QList<NotificationGroup *> &groups, int priority, quint64 timestamp,
                      uint latestId, int limit)
@@ -460,70 +451,20 @@ void JollaNotificationGroupModel::clearGroups()
 
 void JollaNotificationGroupModel::synchronizeGroups()
 {
-    QMap<QVariant, NotificationGroup *> groupsByKey;
-    QList<NotificationGroup *> next;
-    QHash<NotificationGroup *, QList<LipstickNotification *>> members;
-    if (populated() && m_sourceRole >= 0) {
-        for (int row = 0; row < m_source->rowCount(); ++row) {
-            auto *notification = notificationAt(row);
-            if (!notification)
-                continue;
-            const QVariant key = groupKey(notification);
-            NotificationGroup *group = nullptr;
-            if (!key.isNull()) {
-                group = groupsByKey.value(key, m_groupsByKey.value(key));
-                if (!group)
-                    group = new NotificationGroup(key);
-                groupsByKey.insert(key, group);
-            } else {
-                for (auto *candidate : m_groups) {
-                    if (candidate->memberCount() == 1 && candidate->contains(notification)) {
-                        group = candidate;
-                        break;
-                    }
-                }
-                if (!group)
-                    group = new NotificationGroup(QVariant());
-            }
-            if (!members.contains(group))
-                next.append(group);
-            members[group].append(notification);
-        }
-    }
-
-    for (auto *group : next)
-        group->setMembers(members.value(group));
-    std::sort(next.begin(), next.end(), groupPrecedes);
-
-    if (m_resetting) {
-        m_groups.swap(next);
-        m_groupsByKey.swap(groupsByKey);
+    if (!m_source || m_sourceRole == -1)
         return;
+
+    QMap<NotificationGroup *, QList<LipstickNotification *>> members;
+    for (int row = m_source->rowCount() - 1; row >= 0; --row) {
+        auto *notification = notificationAt(row);
+        const auto group = findGroup(notification);
+        members[group.first].append(notification);
     }
 
-    const int previousCount = m_groups.size();
-    for (int row = m_groups.size() - 1; row >= 0; --row) {
-        if (members.contains(m_groups.at(row)))
-            continue;
-        beginRemoveRows(QModelIndex(), row, row);
-        auto *group = m_groups.takeAt(row);
-        endRemoveRows();
-        delete group;
+    for (auto it = members.cbegin(); it != members.cend(); ++it) {
+        auto *group = it.key();
+        group->setMembers(it.value());
+        const int row = insertionRow(group, std::numeric_limits<int>::max());
+        m_groups.insert(row, group);
     }
-    for (int row = 0; row < next.size(); ++row) {
-        const int previousRow = m_groups.indexOf(next.at(row));
-        if (previousRow < 0) {
-            beginInsertRows(QModelIndex(), row, row);
-            m_groups.insert(row, next.at(row));
-            endInsertRows();
-        } else if (previousRow != row) {
-            beginMoveRows(QModelIndex(), previousRow, previousRow, QModelIndex(), row);
-            m_groups.move(previousRow, row);
-            endMoveRows();
-        }
-    }
-
-    m_groupsByKey.swap(groupsByKey);
-    if (previousCount != m_groups.size())
-        emit itemCountChanged();
 }
