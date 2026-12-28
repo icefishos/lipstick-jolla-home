@@ -12,7 +12,6 @@ Flags come from the debug info of Jolla's lipstick-qt5 build.
 
 | Program | .text | Functions | Status |
 |---|---|---|---|
-| jolla-settings | 760 | 1 | equal |
 | lipstick-security-ui-launcher | 368 | 1 | equal |
 | lipstick-appsupport-ui | 1092 | 1 | equal |
 | lipstick-security-ui-helper | 820 | 1 | 4 bytes short, register allocation |
@@ -22,7 +21,6 @@ Flags come from the debug info of Jolla's lipstick-qt5 build.
 | lipstick-windowprompt | 47440 | ~152 | - |
 | lipstick-security-ui | 79608 | ~211 | - |
 | libsailfishlipstickplugin | 122292 | 642 | 630 match, 12 differ |
-| libjollasettings | 95032 | ~305 | All but FavoritesModel, the applications classes and plugin registration written; in progress |
 | lipstick | 266624 | ~854 | Matching in progress |
 
 Counts are unwind entries of the 5.1 build, so approximate. The plugin's
