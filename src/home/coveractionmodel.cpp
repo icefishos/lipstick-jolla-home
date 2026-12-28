@@ -11,6 +11,27 @@
 #include <lipstickcompositor.h>
 #include <lipstickcompositorwindow.h>
 
+__attribute__((noinline)) CoverActionModel::Action::Action(
+    const QString &service, const QString &method, int argument, const QUrl &icon)
+    : serviceName(service), methodName(method), argumentValue(argument), iconUrl(icon)
+{
+}
+
+__attribute__((noinline)) QString CoverActionModel::Action::service() const
+{
+    return serviceName;
+}
+
+__attribute__((noinline)) QString CoverActionModel::Action::method() const
+{
+    return methodName;
+}
+
+__attribute__((noinline)) int CoverActionModel::Action::argument() const
+{
+    return argumentValue;
+}
+
 __attribute__((noinline)) QUrl CoverActionModel::Action::iconSource() const
 {
     return iconUrl;
@@ -71,14 +92,14 @@ void CoverActionModel::trigger(int id)
         return;
 
     const Action action = m_actions.at(id);
-    QString path = action.service;
+    QString path = action.service();
     path.replace(".", "/");
     path.remove(QLatin1Char('-'));
     path.prepend("/");
-    qDebug() << QString("About to call %1 %2 %3").arg(path).arg(action.method).arg(action.argument);
+    qDebug() << QString("About to call %1 %2 %3").arg(action.service()).arg(action.method()).arg(action.argument());
 
-    QDBusMessage message = QDBusMessage::createMethodCall(action.service, path, "", action.method);
-    message.setArguments(QList<QVariant>() << QVariant(action.argument));
+    QDBusMessage message = QDBusMessage::createMethodCall(action.service(), path, "", action.method());
+    message.setArguments(QList<QVariant>() << QVariant(action.argument()));
     QDBusConnection::sessionBus().asyncCall(message);
 }
 

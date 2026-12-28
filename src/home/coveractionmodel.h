@@ -43,9 +43,15 @@ private slots:
 
 private:
     struct Action {
-        QString service;
-        QString method;
-        int argument;
+        Action(const QString &service, const QString &method, int argument, const QUrl &icon);
+
+        QString serviceName;
+        QString methodName;
+        int argumentValue;
+
+        QString service() const;
+        QString method() const;
+        int argument() const;
         QUrl iconUrl;
 
         QUrl iconSource() const;
