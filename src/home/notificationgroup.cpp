@@ -211,7 +211,7 @@ int NotificationGroup::aggregateExpireTimeout() const
     const auto end = m_members.cend();
     int result = (*it++)->expireTimeout();
     for (; it != end; ++it)
-        result = qMax(result, (*it)->expireTimeout());
+        result = qMax((*it)->expireTimeout(), result);
     return result;
 }
 
@@ -237,7 +237,7 @@ int NotificationGroup::aggregateUrgency() const
     const auto end = m_members.cend();
     int result = (*it++)->urgency();
     for (; it != end; ++it)
-        result = qMax(result, (*it)->urgency());
+        result = qMax((*it)->urgency(), result);
     return result;
 }
 
@@ -250,7 +250,7 @@ int NotificationGroup::aggregatePriority() const
     const auto end = m_members.cend();
     int result = (*it++)->priority();
     for (; it != end; ++it)
-        result = qMax(result, (*it)->priority());
+        result = qMax((*it)->priority(), result);
     return result;
 }
 
