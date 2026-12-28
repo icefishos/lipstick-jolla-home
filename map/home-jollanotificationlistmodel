@@ -30,3 +30,8 @@ _ZN5QListIN26JollaNotificationListModel6FilterEEC1ERKS2_ 0x3cd4c 0x72
 _ZN5QListIN26JollaNotificationListModel6FilterEEC2ERKS2_ 0x3cd4c 0x72
 _ZN5QListIN26JollaNotificationListModel6FilterEE6appendERKS1_ 0x3cef0 0x164
 _ZN5QListIN26JollaNotificationListModel6FilterEE18detach_helper_growEii 0x3cdc0 0x130
+# Lists used to update the visible notification IDs.
+_ZN5QListIiE18detach_helper_growEii 0x3976c 0xac
+_ZN5QListIiE6appendERKi 0x39818 0x36
+_ZN5QListIjEC1ERKS0_ 0x3cb14 0x62
+_ZN5QListIjEC2ERKS0_ 0x3cb14 0x62

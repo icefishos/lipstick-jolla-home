@@ -45,18 +45,19 @@ void JollaNotificationListModel::setFilterIds(const QList<uint> &ids)
     if (populated()) {
         QList<int> removedRows;
         QList<uint> addedIds = ids;
-        for (int row = 0; row < itemCount(); ++row) {
+        const int count = itemCount();
+        for (int row = 0; row < count; ++row) {
             const uint id = static_cast<LipstickNotification *>(get(row))->id();
-            if (!addedIds.removeOne(id))
+            if (!addedIds.removeAll(id))
                 removedRows.append(row);
         }
-        if (ids.isEmpty() || removedRows.size() + addedIds.size() >= itemCount()) {
+        if (removedRows.size() + addedIds.size() >= count) {
             refreshModel();
         } else {
-            for (auto row = removedRows.crbegin(); row != removedRows.crend(); ++row)
-                removeItem(*row);
-            for (auto id = addedIds.cbegin(); id != addedIds.cend(); ++id) {
-                auto *notification = NotificationManager::instance(true)->notification(*id);
+            while (!removedRows.isEmpty())
+                removeItem(removedRows.takeLast());
+            Q_FOREACH (uint id, addedIds) {
+                auto *notification = NotificationManager::instance(true)->notification(id);
                 if (notification && notificationShouldBeShown(notification))
                     insertItem(indexFor(notification), notification);
             }
