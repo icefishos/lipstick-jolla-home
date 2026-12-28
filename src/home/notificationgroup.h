@@ -43,7 +43,7 @@ public:
     uint latestNotificationId() const;
     quint64 timestampMilliseconds() const { return m_timestamp; }
 
-    void setMembers(const QList<LipstickNotification *> &members);
+    void addMembers(const QList<LipstickNotification *> &members);
     bool contains(LipstickNotification *member) const;
     void addMember(LipstickNotification *member);
     void removeMembers(const QList<LipstickNotification *> &members);

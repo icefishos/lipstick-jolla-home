@@ -463,7 +463,7 @@ void JollaNotificationGroupModel::synchronizeGroups()
 
     for (auto it = members.cbegin(); it != members.cend(); ++it) {
         auto *group = it.key();
-        group->setMembers(it.value());
+        group->addMembers(it.value());
         const int row = insertionRow(group, std::numeric_limits<int>::max());
         m_groups.insert(row, group);
     }

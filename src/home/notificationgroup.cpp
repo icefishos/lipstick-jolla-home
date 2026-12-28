@@ -70,23 +70,26 @@ uint NotificationGroup::latestNotificationId() const
     return m_latestNotificationId;
 }
 
-void NotificationGroup::setMembers(const QList<LipstickNotification *> &members)
+void NotificationGroup::addMembers(const QList<LipstickNotification *> &members)
 {
-    if (m_members != members) {
-        const auto previousMembers = m_members;
-        for (auto *member : previousMembers)
-            disconnect(member, &QObject::destroyed, this, &NotificationGroup::memberDestroyed);
-        m_members = members;
-        for (auto *member : members) {
-            m_latestNotificationId = qMax(m_latestNotificationId, member->id());
-            connect(member, &QObject::destroyed, this, &NotificationGroup::memberDestroyed);
+    m_members.reserve(members.size());
+    foreach (auto *member, members) {
+        if (m_members.isEmpty()) {
+            m_members.append(member);
+        } else {
+            const int row = memberInsertionRow(member, std::numeric_limits<int>::max());
+            if (row <= m_members.size())
+                m_members.insert(row, member);
+            else
+                m_members.append(member);
         }
-        if (previousMembers.size() != m_members.size())
-            emit memberCountChanged();
-        emit membersChanged();
-        emit memberIdsChanged();
+        m_latestNotificationId = qMax(m_latestNotificationId, member->id());
+        connect(member, &QObject::destroyed, this, &NotificationGroup::memberDestroyed);
     }
     updateProperties();
+    emit membersChanged();
+    emit memberIdsChanged();
+    emit memberCountChanged();
 }
 
 bool NotificationGroup::contains(LipstickNotification *member) const
