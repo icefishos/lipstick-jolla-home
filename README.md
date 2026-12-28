@@ -329,9 +329,9 @@ relocations still count as masked. The regular build selects the matching
 storage listener definitions for the three map helpers that also appear in
 moc output.
 
-The linked report has 1,561 verified rows, one match with masked relocation
-fields, and 185 differences. Four mapped rows lack a linked candidate, and
-63 known entries lack a map. Exported Qt helpers are mapped from the
+The linked report has 1,564 verified rows, one match with masked relocation
+fields, and 183 differences. Four mapped rows lack a linked candidate, and
+62 known entries lack a map. Exported Qt helpers are mapped from the
 reference symbol table, with separate addresses recorded for verified local
 clones.
 

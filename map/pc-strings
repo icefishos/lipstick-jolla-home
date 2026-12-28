@@ -248,3 +248,10 @@ _ZN12_GLOBAL__N_119logCoverActionErrorEPK7QObjectRK7QStringS5_S5_ ascii! 0x18a 0
 _ZN12_GLOBAL__N_119logCoverActionErrorEPK7QObjectRK7QStringS5_S5_ ascii! 0x2aa 0x2b4 0x2b6
 _ZN12_GLOBAL__N_119logCoverActionErrorEPK7QObjectRK7QStringS5_S5_ ascii! 0x386 0x38e 0x38e
 _ZN12_GLOBAL__N_119logCoverActionErrorEPK7QObjectRK7QStringS5_S5_ ascii! 0x450 0x458 0x45a
+_ZN16CoverActionModel7triggerEi ascii! 0x68 0x6c 0x6e
+_ZN16CoverActionModel7triggerEi ascii! 0x78 0x7a 0x7c
+_ZN16CoverActionModel7triggerEi ascii! 0xf8 0xfe 0x100
+_ZN16CoverActionModel7triggerEi ascii! 0x176 0x17a 0x17c
+_ZN16CoverActionModel7triggerEi ascii! 0x30c 0x310 0x312
+_ZNK16CoverActionModel9roleNamesEv ascii! 0x1e 0x20 0x22
+_ZNK16CoverActionModel9roleNamesEv ascii! 0x36 0x38 0x3a
