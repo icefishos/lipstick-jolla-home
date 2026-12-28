@@ -345,12 +345,14 @@ void OpenFileAgent::open(int index)
 void OpenFileAgent::launch(const Item &item, const QStringList &arguments)
 {
     if (item.native) {
-        QMetaObject::invokeMethod(LipstickCompositor::instance(), "launch",
+        auto *compositor = LipstickCompositor::instance();
+        QMetaObject::invokeMethod(compositor, "launch",
                 Q_ARG(QVariant, QVariant::fromValue(item.native.data())),
-                Q_ARG(QVariant, QVariant(arguments)));
+                Q_ARG(QVariant, QVariant::fromValue(arguments)));
     } else if (item.android) {
-        const auto action = item.android->launchAction(arguments);
-        QMetaObject::invokeMethod(LipstickCompositor::instance(), "invokeRemoteAction",
-                Q_ARG(QVariant, QVariant(action.toString())), Q_ARG(QVariant, QVariant(true)));
+        auto *compositor = LipstickCompositor::instance();
+        QMetaObject::invokeMethod(compositor, "invokeRemoteAction",
+                Q_ARG(QVariant, QVariant::fromValue(item.android->launchAction(arguments).toString())),
+                Q_ARG(QVariant, QVariant::fromValue(true)));
     }
 }
