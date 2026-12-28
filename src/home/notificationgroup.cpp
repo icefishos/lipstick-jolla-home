@@ -469,3 +469,5 @@ void NotificationGroup::updateProperties()
     updateProperty(m_hasUserRemovableMembers, anyMemberRemovable(), this, &NotificationGroup::hasUserRemovableMembersChanged);
     updateProperty(m_remoteActions, aggregateRemoteActions(), this, &NotificationGroup::remoteActionsChanged);
 }
+
+template void QList<LipstickNotification *>::detach_helper(int);
