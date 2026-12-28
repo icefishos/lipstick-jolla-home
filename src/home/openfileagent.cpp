@@ -312,11 +312,13 @@ void OpenFileAgent::closeWindow()
 void OpenFileAgent::open(int index)
 {
     const Item *item = m_items.value(index);
-    if (!item || (!item->native && !item->android)) {
-        qWarning() << "No item data on OpenFileAgent";
+    if (!item)
         return;
-    }
-    launch(*item, QStringList{m_url.toString()});
+
+    const QString url = m_url.toString();
+    QStringList arguments;
+    arguments.append(url);
+    launch(*item, arguments);
 }
 
 void OpenFileAgent::launch(const Item &item, const QStringList &arguments)
