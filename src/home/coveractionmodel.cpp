@@ -6,10 +6,28 @@
 #include <QDBusMessage>
 #include <QDBusPendingCall>
 #include <QDebug>
+#include <QLoggingCategory>
 #include <QQmlInfo>
 #include <QWaylandSurface>
 #include <lipstickcompositor.h>
 #include <lipstickcompositorwindow.h>
+
+Q_LOGGING_CATEGORY(lipstickLog, "org.sailfishos.lipstick", QtWarningMsg)
+
+namespace {
+
+__attribute__((noinline)) void logCoverActionError(const QObject *object,
+                                                const QString &function,
+                                                const QString &message,
+                                                const QString &value)
+{
+    if (value.isEmpty())
+        qmlInfo(object) << message << " (" << function << ")";
+    else
+        qmlInfo(object) << message << " " << value << " (" << function << ")";
+}
+
+}
 
 __attribute__((noinline)) CoverActionModel::Action::Action(
     const QString &service, const QString &method, int argument, const QUrl &icon)
@@ -96,7 +114,7 @@ void CoverActionModel::trigger(int id)
     path.replace(".", "/");
     path.remove(QLatin1Char('-'));
     path.prepend("/");
-    qDebug() << QString("About to call %1 %2 %3").arg(action.service()).arg(action.method()).arg(action.argument());
+    qCDebug(lipstickLog) << QString("About to call %1 %2 %3").arg(action.service()).arg(action.method()).arg(action.argument());
 
     QDBusMessage message = QDBusMessage::createMethodCall(action.service(), path, "", action.method());
     message.setArguments(QList<QVariant>() << QVariant(action.argument()));
@@ -106,7 +124,7 @@ void CoverActionModel::trigger(int id)
 void CoverActionModel::update()
 {
     beginResetModel();
-    qDebug() << "Clearing model";
+    qCDebug(lipstickLog) << "Clearing model";
     const int previousCount = m_actions.count();
     m_actions.clear();
 
@@ -118,7 +136,7 @@ void CoverActionModel::update()
                 const Action action{fields.at(i - 1), fields.at(i), fields.at(i + 1).toInt(),
                                     QUrl(fields.at(i + 2))};
                 m_actions.append(action);
-                qDebug() << QString("Added action: %1 %2").arg(m_actions.count() - 1).arg(action.iconSource().toString());
+                qCDebug(lipstickLog) << QString("Added action: %1 %2").arg(m_actions.count() - 1).arg(action.iconSource().toString());
             }
             const bool background = QVariant(fields.last()).toBool();
             if (m_background != background) {
@@ -126,7 +144,7 @@ void CoverActionModel::update()
                 emit backgroundChanged();
             }
         } else {
-            qDebug() << "Bad action:" << value.toString();
+            logCoverActionError(this, Q_FUNC_INFO, "Bad action:", value.toString());
         }
     }
 
