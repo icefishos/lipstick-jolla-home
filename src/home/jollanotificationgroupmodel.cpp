@@ -458,7 +458,8 @@ void JollaNotificationGroupModel::synchronizeGroups()
     for (int row = m_source->rowCount() - 1; row >= 0; --row) {
         auto *notification = notificationAt(row);
         const auto group = findGroup(notification);
-        members[group.first].append(notification);
+        auto it = group.second ? members.insert(group.first, {}) : members.find(group.first);
+        it.value().append(notification);
     }
 
     for (auto it = members.cbegin(); it != members.cend(); ++it) {
