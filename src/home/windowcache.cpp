@@ -60,12 +60,11 @@ Qt::ScreenOrientation WindowCache::orientation() const
 
 void WindowCache::setOrientation(Qt::ScreenOrientation orientation)
 {
-    if (m_orientation == orientation || orientation == Qt::PrimaryOrientation)
-        return;
-
-    m_orientation = orientation;
-    emit orientationChanged();
-    updateLocation();
+    if (m_orientation != orientation && orientation != Qt::PrimaryOrientation) {
+        m_orientation = orientation;
+        emit orientationChanged();
+        updateLocation();
+    }
 }
 
 void WindowCache::updateLocation()

@@ -18,3 +18,6 @@ _ZN14LocationStatus11qt_metacallEN11QMetaObject4CallEiPPv 0x643ac 0x62
 _ZN14LocationStatusD0Ev 0x64410 0x70
 _ZN14LocationStatusD1Ev 0x64480 0x68
 _ZN14LocationStatusD2Ev 0x64480 0x68
+_ZN5QHashI7QStringiE6removeERKS0_.isra.0 0x4411c 0xd0
+_ZN5QHashI7QStringiE13detach_helperEv 0x44fe8 0x68
+_ZN5QHashI7QStringiE13duplicateNodeEPN9QHashData4NodeEPv 0x44e68 0x40
