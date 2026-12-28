@@ -166,6 +166,9 @@ const QVariant &NotificationGroup::key() const
 bool NotificationGroup::removalChangesOrder(const QList<LipstickNotification *> &members,
                                             int &urgency, int &priority, quint64 &timestamp) const
 {
+    const int oldUrgency = m_urgency;
+    const int oldPriority = m_priority;
+    const quint64 oldTimestamp = m_timestamp;
     int remainingUrgency = 0;
     int remainingPriority = 0;
     quint64 remainingTimestamp = 0;
@@ -176,8 +179,8 @@ bool NotificationGroup::removalChangesOrder(const QList<LipstickNotification *> 
         remainingUrgency = qMax(member->urgency(), remainingUrgency);
         remainingPriority = qMax(member->priority(), remainingPriority);
         remainingTimestamp = qMax(member->internalTimestamp(), remainingTimestamp);
-        if (remainingUrgency == m_urgency && remainingPriority == m_priority
-                && remainingTimestamp == m_timestamp) {
+        if (remainingUrgency == oldUrgency && remainingPriority == oldPriority
+                && remainingTimestamp == oldTimestamp) {
             changed = false;
             break;
         }
