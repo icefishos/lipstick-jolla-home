@@ -52,9 +52,9 @@ OpenFileAgent::~OpenFileAgent()
 
 QModelIndex OpenFileAgent::index(int row, int column, const QModelIndex &parent) const
 {
-    if (parent.isValid() || row < 0 || row >= m_items.size() || column != 0)
-        return {};
-    return createIndex(row, column);
+    if (!parent.isValid() && row >= 0 && row < m_items.size() && column == 0)
+        return createIndex(row, column);
+    return {};
 }
 
 QModelIndex OpenFileAgent::parent(const QModelIndex &) const
