@@ -239,7 +239,8 @@ list detach helper verify. AppSupportDBusClient queries com.jolla.apkd, emits re
 launchers and support results, and supplies Android entries for the chooser.
 Android selection constructs the launchIntent remote action. Launcher items now supply the title
 and icon through the shipped accessor boundaries, and build the remote
-action in a separate method. The accessors verify, and the OpenFileAgent
+action in a separate method. The action builder uses the shared map node
+destructor and is 908 bytes against 856 in the reference. The accessors verify, and the OpenFileAgent
 launch body is 704 bytes against 732 in the reference. Both Android
 intent paths use the reference variant dictionary type on the D-Bus wire. An isolated ARM
 QEMU probe verified the query signature, five-string launcher decoding and
@@ -300,7 +301,7 @@ matches. Rows count symbol aliases and candidate objects separately. Unwind
 and dynamic symbols supply additional entry addresses from the stripped ELF,
 and the inventory may miss entries that lack both.
 
-The current object report has 929 verified matches, 244 masked matches,
+The current object report has 939 verified matches, 244 masked matches,
 279 differences, three missing candidates, and 183 known entries without a map. OfonoErrorNotification now
 matches at all fourteen mapped rows with unresolved data fields masked.
 Both constructor variants verify, including their configuration key and
@@ -325,7 +326,7 @@ relocations still count as masked. The regular build selects the matching
 storage listener definitions for the three map helpers that also appear in
 moc output.
 
-The linked report has 927 verified rows, 240 masked rows, 218
+The linked report has 937 verified rows, 240 masked rows, 218
 differences, three missing linked candidates, and 183 known entries without a map. Exported Qt helpers are mapped from the reference symbol
 table, with separate addresses recorded for verified local clones.
 

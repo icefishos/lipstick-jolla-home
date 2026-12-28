@@ -6,7 +6,6 @@
 #include <QDBusPendingCallWatcher>
 #include <QDBusReply>
 #include <QDebug>
-#include <mremoteaction.h>
 
 namespace {
 
@@ -104,14 +103,6 @@ QString AppSupportLauncherItem::displayTitle() const
 QString AppSupportLauncherItem::iconSource() const
 {
     return icon;
-}
-
-MRemoteAction AppSupportLauncherItem::launchAction(const QStringList &arguments) const
-{
-    const QVariantList parameters = QVariantList() << "android.intent.action.VIEW"
-            << arguments.first() << mimeType << packageName << activityName << QString() << QVariantMap();
-    return MRemoteAction("com.jolla.apkd", "/com/jolla/apkd", "com.jolla.apkd",
-                         "launchIntent", parameters, nullptr);
 }
 
 AppSupportDBusClient::AppSupportDBusClient(QObject *parent)
