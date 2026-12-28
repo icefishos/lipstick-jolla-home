@@ -19,6 +19,10 @@ struct AppInfo
 
 Q_DECLARE_METATYPE(AppInfo)
 
+// Keep the shared registration call used by the shipped Qt marshallers.
+template __attribute__((noinline)) int qRegisterMetaType<AppInfo>(
+        const char *, AppInfo *, QtPrivate::MetaTypeDefinedHelper<AppInfo, true>::DefinedType);
+
 QDBusArgument &operator<<(QDBusArgument &argument, const AppInfo &info)
 {
     argument.beginStructure();
