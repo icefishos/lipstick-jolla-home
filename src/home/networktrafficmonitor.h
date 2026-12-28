@@ -69,6 +69,8 @@ protected:
 
 private:
     friend class ConnmanCounterAdaptor;
+    bool updateDownloadCounters(const QVariantMap &home, const QVariantMap &roaming);
+    bool updateUploadCounters(const QVariantMap &home, const QVariantMap &roaming);
     void receiveUsage(const QVariantMap &home, const QVariantMap &roaming);
     void release();
     void registerCounter();

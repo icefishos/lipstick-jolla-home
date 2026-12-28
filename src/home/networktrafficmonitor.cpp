@@ -9,16 +9,22 @@
 
 namespace {
 
-bool updateCounter(const QVariantMap &usage, const QString &name, quint64 &last)
+template<bool Receive>
+[[gnu::noinline, gnu::optimize("no-ipa-sra")]]
+bool updateCounter(const QVariantMap &usage, quint64 &last)
 {
-    bool valid;
-    const quint64 value = usage.value(name).toULongLong(&valid);
-    if (!valid)
+    const QVariant counter = usage.value(Receive ? QStringLiteral("RX.Bytes") : QStringLiteral("TX.Bytes"));
+    if (!counter.isValid())
         return false;
 
-    const bool increased = value > last;
+    bool valid = false;
+    const quint64 previous = last;
+    const quint64 value = counter.toULongLong(&valid);
+    if (!valid || value == previous)
+        return false;
+
     last = value;
-    return increased;
+    return value > previous;
 }
 
 QDBusMessage managerCall(const QString &method)
@@ -176,20 +182,39 @@ void NetworkTrafficMonitor::timerEvent(QTimerEvent *event)
     }
 }
 
+[[gnu::noinline]]
+bool NetworkTrafficMonitor::updateDownloadCounters(const QVariantMap &home, const QVariantMap &roaming)
+{
+    const bool homeChanged = updateCounter<true>(home, m_homeRx);
+    return homeChanged | updateCounter<true>(roaming, m_roamingRx);
+}
+
+[[gnu::noinline]]
+bool NetworkTrafficMonitor::updateUploadCounters(const QVariantMap &home, const QVariantMap &roaming)
+{
+    // The reference uses the same baselines for RX and TX.
+    const bool homeChanged = updateCounter<false>(home, m_homeRx);
+    return homeChanged | updateCounter<false>(roaming, m_roamingRx);
+}
+
 void NetworkTrafficMonitor::receiveUsage(const QVariantMap &home, const QVariantMap &roaming)
 {
     const bool wasDownloading = m_downloading;
     const bool wasUploading = m_uploading;
-    const bool homeRx = updateCounter(home, QStringLiteral("RX.Bytes"), m_homeRx);
-    const bool roamingRx = updateCounter(roaming, QStringLiteral("RX.Bytes"), m_roamingRx);
-    const bool homeTx = updateCounter(home, QStringLiteral("TX.Bytes"), m_homeTx);
-    const bool roamingTx = updateCounter(roaming, QStringLiteral("TX.Bytes"), m_roamingTx);
-    if (homeRx || roamingRx)
+    if (updateDownloadCounters(home, roaming)) {
+        m_downloading = true;
         m_downloadTimer.start(m_interval * 1000 + 100, this);
-    if (homeTx || roamingTx)
+    } else if (!m_downloadTimer.isActive()) {
+        m_downloading = false;
+    }
+
+    if (updateUploadCounters(home, roaming)) {
+        m_uploading = true;
         m_uploadTimer.start(m_interval * 1000 + 100, this);
-    m_downloading = m_downloadTimer.isActive();
-    m_uploading = m_uploadTimer.isActive();
+    } else if (!m_uploadTimer.isActive()) {
+        m_uploading = false;
+    }
+
     if (wasDownloading != m_downloading)
         emit downloadingChanged();
     if (wasUploading != m_uploading)
