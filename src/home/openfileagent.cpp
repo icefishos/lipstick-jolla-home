@@ -157,10 +157,18 @@ QList<LauncherItem *> OpenFileAgent::itemsForUrl(const QUrl &url) const
 
 void OpenFileAgent::checkMimeSupported(uint requestId, const QString &mimeType)
 {
-    if (!itemsForMimeType(mimeType).isEmpty())
-        hasLaunchersResolved(requestId, true);
-    else
-        m_appSupport.hasLaunchers(QString(), mimeType, requestId);
+    if (mimeType.isEmpty()) {
+        LipstickCompositor::instance()->respondSupportCheck(requestId, false);
+        return;
+    }
+
+    auto *model = qvariant_cast<LauncherModel *>(LipstickCompositor::instance()->property("launcherModel"));
+    if (model && !model->itemsForMimeType(mimeType).isEmpty()) {
+        LipstickCompositor::instance()->respondSupportCheck(requestId, true);
+        return;
+    }
+
+    m_appSupport.hasLaunchers(QString(), mimeType, requestId);
 }
 
 void OpenFileAgent::checkUrlSupported(uint requestId, const QUrl &url)
