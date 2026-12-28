@@ -424,7 +424,8 @@ void JollaNotificationGroupModel::sourceRowsAboutToBeMoved(const QModelIndex &, 
 void JollaNotificationGroupModel::sourceDataChanged(const QModelIndex &topLeft, const QModelIndex &bottomRight)
 {
     const int previousCount = itemCount();
-    for (int row = topLeft.row(); row <= bottomRight.row(); ++row)
+    const int end = bottomRight.row();
+    for (int row = topLeft.row(); row <= end; ++row)
         updateNotification(notificationAt(row));
     if (previousCount != itemCount())
         emit itemCountChanged();
