@@ -83,7 +83,9 @@ QVariant JollaNotificationGroupModel::data(const QModelIndex &index, int role) c
     if (row < 0 || row >= m_groups.size())
         return QVariant();
 
-    QObject *object = role == Qt::UserRole + 1 ? m_groups.at(row) : nullptr;
+    QObject *object = nullptr;
+    if (role == Qt::UserRole + 1)
+        object = m_groups.at(row);
     return QVariant::fromValue(object);
 }
 
