@@ -10,7 +10,7 @@ _ZNK13OpenFileAgent9roleNamesEv 0x5a970 0x2d4
 _ZN13OpenFileAgentC1EP7QObject 0x5b3d8 0x2b0
 _ZN13OpenFileAgentD1Ev 0x5b688 0x250
 _ZN13OpenFileAgentD2Ev 0x5b688 0x250
-_ZN13OpenFileAgentD0Ev 0x5b8d8 0x16
+_ZN13OpenFileAgentD0Ev 0x5b8d8 0x14
 _ZNK13OpenFileAgent10metaObjectEv 0x678f4 0x24
 _ZN13OpenFileAgent10urlChangedEv 0x67918 0x24
 _ZN13OpenFileAgent12countChangedEv 0x6793c 0x24
