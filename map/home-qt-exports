@@ -104,3 +104,7 @@ _ZNK5QHashI7QString8QVariantE8findNodeERKS0_j 0x4f4e8 0x52
 _ZN20AppSupportDBusClient11qt_metacallEN11QMetaObject4CallEiPPv 0x60bc8 0x48
 _ZN17QtMetaTypePrivate23QMetaTypeFunctionHelperI5QListIP7QObjectELb1EE8DestructEPv 0x622f0 0x2e
 _ZN5QListI7QStringE7deallocEPN9QListData4DataE.isra.0 0x290d0 0x66
+_ZN9QtPrivate8RefCount5derefEv 0x38a98 0x2e
+_ZN5QListI7QStringED2Ev.part.0.isra.0 0x35028 0x64
+_ZN5QListI7QStringED2Ev.part.0.isra.0 0x59f48 0x64
+_ZN5QListI7QStringED2Ev.part.0.isra.0 0x5e8e8 0x64
