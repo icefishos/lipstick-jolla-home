@@ -35,3 +35,44 @@ _Z17qRegisterMetaTypeI7AppInfoEiPKcPT_N9QtPrivate21MetaTypeDefinedHelperIS3_Xaas
 _ZN9QtPrivate28QVariantValueHelperInterfaceI20QAssociativeIterableE6invokeERK8QVariant ascii! 0xd6 0xdc 0xdc
 _ZN9QtPrivate28QVariantValueHelperInterfaceI4QMapI7QString8QVariantEE6invokeERKS3_ ascii! 0x1c4 0x1cc 0x1cc
 _ZN16CoverActionModel22surfacePropertyChangedERK7QString ascii! 0x4 0xa 0xe
+# Class and interface names used by generated Qt casts.
+_ZN14VoicecallAgent11qt_metacastEPKc ascii! 0x6 0xc 0xe 0x18
+_ZN21StorageDeviceListener11qt_metacastEPKc ascii! 0x6 0xc 0xe
+_ZN27JollaNotificationGroupModel11qt_metacastEPKc ascii! 0x6 0xc 0xe
+_ZN10AppControl11qt_metacastEPKc ascii! 0x6 0xc 0xe
+_ZN10LockScreen11qt_metacastEPKc ascii! 0x6 0xc 0xe
+_ZN10WindowType11qt_metacastEPKc ascii! 0x6 0xc 0xe
+_ZN11TimedStatus11qt_metacastEPKc ascii! 0x6 0xc 0xe
+_ZN11WindowCache11qt_metacastEPKc ascii! 0x6 0xc 0xe
+_ZN12AppBlacklist11qt_metacastEPKc ascii! 0x6 0xc 0xe
+_ZN12CoverControl11qt_metacastEPKc ascii! 0x6 0xc 0xe
+_ZN12EventsWindow11qt_metacastEPKc ascii! 0x6 0xc 0xe
+_ZN12LauncherView11qt_metacastEPKc ascii! 0x6 0xc 0xe
+_ZN12USBModeAgent11qt_metacastEPKc ascii! 0x6 0xc 0xe
+_ZN13OpenFileAgent11qt_metacastEPKc ascii! 0x6 0xc 0xe
+_ZN13PinQueryAgent11qt_metacastEPKc ascii! 0x6 0xc 0xe 0x18
+_ZN13SwitcherModel11qt_metacastEPKc ascii! 0x6 0xc 0xe
+_ZN13TopMenuWindow11qt_metacastEPKc ascii! 0x6 0xc 0xe
+_ZN14LocationStatus11qt_metacastEPKc ascii! 0x6 0xc 0xe 0x18
+_ZN14MruSortedModel11qt_metacastEPKc ascii! 0x6 0xc 0xe
+_ZN15JollaSystemInfo11qt_metacastEPKc ascii! 0x6 0xc 0xe
+_ZN15SettingsBlocker11qt_metacastEPKc ascii! 0x6 0xc 0xe
+_ZN15SettingsUpdater11qt_metacastEPKc ascii! 0x6 0xc 0xe
+_ZN16CoverActionModel11qt_metacastEPKc ascii! 0x6 0xc 0xe
+_ZN16DiskSpaceWatcher11qt_metacastEPKc ascii! 0x6 0xc 0xe
+_ZN17NotificationGroup11qt_metacastEPKc ascii! 0x6 0xc 0xe
+_ZN17ShutterKeyHandler11qt_metacastEPKc ascii! 0x6 0xc 0xe
+_ZN18VoiceCallInterface11qt_metacastEPKc ascii! 0x6 0xc 0xe
+_ZN19HWKbdLayoutSwitcher11qt_metacastEPKc ascii! 0x6 0xc 0xe
+_ZN19MultiPointTouchDrag11qt_metacastEPKc ascii! 0x6 0xc 0xe
+_ZN20AppSupportDBusClient11qt_metacastEPKc ascii! 0x6 0xc 0xe
+_ZN21ConnmanCounterAdaptor11qt_metacastEPKc ascii! 0x6 0xc 0xe
+_ZN21NetworkTrafficMonitor11qt_metacastEPKc ascii! 0x6 0xc 0xe 0x18 0x24
+_ZN21ScreenshotDBusService11qt_metacastEPKc ascii! 0x6 0xc 0xe 0x18
+_ZN22OfonoErrorNotification11qt_metacastEPKc ascii! 0x6 0xc 0xe
+_ZN23PersistentSwitcherModel11qt_metacastEPKc ascii! 0x6 0xc 0xe
+_ZN26JollaNotificationListModel11qt_metacastEPKc ascii! 0x6 0xc 0xe
+_ZN5Latch11qt_metacastEPKc ascii! 0x6 0xc 0xe 0x18 0x24
+_ZN8NfcAgent11qt_metacastEPKc ascii! 0x6 0xc 0xe
+_ZN9FileUtils11qt_metacastEPKc ascii! 0x6 0xc 0xe
+_ZN9Shortcuts11qt_metacastEPKc ascii! 0x6 0xc 0xe
