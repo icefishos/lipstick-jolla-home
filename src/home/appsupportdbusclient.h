@@ -8,6 +8,10 @@ class QDBusPendingCallWatcher;
 
 struct AppSupportLauncherItem
 {
+    AppSupportLauncherItem() = default;
+    AppSupportLauncherItem(const QString &packageName, const QString &activityName,
+                           const QString &title, const QString &icon, const QString &mimeType);
+
     QString packageName;
     QString activityName;
     QString title;

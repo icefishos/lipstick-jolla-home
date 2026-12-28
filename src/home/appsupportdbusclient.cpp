@@ -85,6 +85,16 @@ __attribute__((always_inline)) inline void logLauncherError(const QDBusReply<QLi
 
 }
 
+AppSupportLauncherItem::AppSupportLauncherItem(const QString &packageName, const QString &activityName,
+                                               const QString &title, const QString &icon, const QString &mimeType)
+    : packageName(packageName)
+    , activityName(activityName)
+    , title(title)
+    , icon(icon)
+    , mimeType(mimeType)
+{
+}
+
 AppSupportDBusClient::AppSupportDBusClient(QObject *parent)
     : QObject(parent)
 {
@@ -104,8 +114,8 @@ void AppSupportDBusClient::resolveLaunchers(const QString &url, const QString &m
         logLauncherError(reply);
         QList<AppSupportLauncherItem> launchers;
         if (reply.isValid()) {
-            const auto result = reply.value();
-            for (const AppInfo &info : result) {
+            auto result = reply.value();
+            for (AppInfo info : result) {
                 launchers.append({info.packageName, info.activityName, info.title,
                                   info.icon, m_mimeType});
             }
