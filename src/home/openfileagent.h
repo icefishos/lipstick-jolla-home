@@ -59,12 +59,12 @@ private:
 
     struct Item {
         QPointer<LauncherItem> native;
-        std::shared_ptr<const AppSupportLauncherItem> android;
+        std::unique_ptr<const AppSupportLauncherItem> android;
     };
 
     static void launch(const Item &item, const QStringList &arguments);
 
-    QList<Item> m_items;
+    QList<Item *> m_items;
     QUrl m_url;
     QUrl m_pendingUrl;
     QString m_pendingType;

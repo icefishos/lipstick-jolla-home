@@ -46,6 +46,7 @@ OpenFileAgent::OpenFileAgent(QObject *parent)
 OpenFileAgent::~OpenFileAgent()
 {
     delete m_window;
+    qDeleteAll(m_items);
 }
 
 QModelIndex OpenFileAgent::index(int row, int column, const QModelIndex &parent) const
@@ -77,7 +78,7 @@ QVariant OpenFileAgent::data(const QModelIndex &index, int role) const
     const int row = index.row();
     if (row < 0 || row >= m_items.size())
         return {};
-    const Item &item = m_items.at(row);
+    const Item &item = *m_items.at(row);
     if (item.native) {
         if (role == 0)
             return item.native->title();
@@ -216,11 +217,17 @@ void OpenFileAgent::launchersResolved(const QList<AppSupportLauncherItem> &launc
             nativeHandlers = hostHandlers;
     }
 
-    QList<Item> handlers;
+    struct Handlers : QList<Item *> {
+        ~Handlers() { qDeleteAll(*this); }
+    } handlers;
+    auto append = [&handlers](std::unique_ptr<Item> item) {
+        handlers.append(item.get());
+        item.release();
+    };
     for (auto *handler : nativeHandlers)
-        handlers.append(Item{handler, {}});
+        append(std::unique_ptr<Item>(new Item{handler, {}}));
     for (const auto &handler : launchers)
-        handlers.append(Item{{}, std::make_shared<AppSupportLauncherItem>(handler)});
+        append(std::unique_ptr<Item>(new Item{{}, std::make_unique<AppSupportLauncherItem>(handler)}));
 
     if (handlers.isEmpty()) {
         if (local) {
@@ -231,10 +238,10 @@ void OpenFileAgent::launchersResolved(const QList<AppSupportLauncherItem> &launc
             showOpenError(qtTrId("lipstick-jolla-home-la-url_scheme_not_supported").arg(scheme));
         }
     } else if (handlers.size() == 1) {
-        launch(handlers.constFirst(), QStringList{m_pendingUrl.toString()});
+        launch(*handlers.constFirst(), QStringList{m_pendingUrl.toString()});
     } else {
         beginResetModel();
-        m_items = handlers;
+        m_items.swap(handlers);
         m_url = m_pendingUrl;
         endResetModel();
         emit urlChanged();
@@ -274,6 +281,7 @@ void OpenFileAgent::closeWindow()
     delete m_window;
     m_window = nullptr;
     beginResetModel();
+    qDeleteAll(m_items);
     m_items.clear();
     endResetModel();
     emit countChanged();
@@ -281,12 +289,12 @@ void OpenFileAgent::closeWindow()
 
 void OpenFileAgent::open(int index)
 {
-    const Item item = m_items.value(index);
-    if (!item.native && !item.android) {
+    const Item *item = m_items.value(index);
+    if (!item || (!item->native && !item->android)) {
         qWarning() << "No item data on OpenFileAgent";
         return;
     }
-    launch(item, QStringList{m_url.toString()});
+    launch(*item, QStringList{m_url.toString()});
 }
 
 void OpenFileAgent::launch(const Item &item, const QStringList &arguments)
