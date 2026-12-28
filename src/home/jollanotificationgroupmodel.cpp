@@ -363,9 +363,9 @@ void JollaNotificationGroupModel::sourceReset()
 
 void JollaNotificationGroupModel::clearGroups()
 {
+    m_groupsByKey.clear();
     qDeleteAll(m_groups);
     m_groups.clear();
-    m_groupsByKey.clear();
 }
 
 void JollaNotificationGroupModel::synchronizeGroups()
