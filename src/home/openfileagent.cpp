@@ -212,9 +212,14 @@ void OpenFileAgent::launchersResolved(const QList<AppSupportLauncherItem> &launc
     const QString scheme = m_pendingUrl.scheme();
     auto nativeHandlers = itemsForMimeType(m_pendingType);
     if (scheme == QLatin1String("http") || scheme == QLatin1String("https")) {
-        const auto hostHandlers = itemsForMimeType(QLatin1String("x-url-handler/") + m_pendingUrl.host());
-        if (!hostHandlers.isEmpty())
-            nativeHandlers = hostHandlers;
+        auto hostHandlers = itemsForMimeType(QLatin1String("x-url-handler/") + m_pendingUrl.host());
+        if (!hostHandlers.isEmpty()) {
+            nativeHandlers.swap(hostHandlers);
+            for (auto *handler : hostHandlers) {
+                if (!nativeHandlers.contains(handler))
+                    nativeHandlers.append(handler);
+            }
+        }
     }
 
     struct Handlers : QList<Item *> {
