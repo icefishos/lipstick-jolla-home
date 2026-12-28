@@ -33,12 +33,11 @@ bool ShutterKeyHandler::enabled() const
 
 void ShutterKeyHandler::setEnabled(bool enabled)
 {
-    if (m_enabled == enabled)
-        return;
-
-    m_enabled = enabled;
-    emit enabledChanged();
-    m_timer.stop();
+    if (m_enabled != enabled) {
+        m_enabled = enabled;
+        emit enabledChanged();
+        m_timer.stop();
+    }
 }
 
 void ShutterKeyHandler::resourceGained(QList<ResourcePolicy::ResourceType>)
