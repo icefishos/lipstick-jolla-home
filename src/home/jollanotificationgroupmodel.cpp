@@ -112,7 +112,6 @@ void JollaNotificationGroupModel::setSourceModel(QAbstractListModel *source)
     if (m_source == source)
         return;
 
-    m_resetting = true;
     beginResetModel();
     if (m_source)
         disconnect(m_source, nullptr, this, nullptr);
@@ -126,10 +125,8 @@ void JollaNotificationGroupModel::setSourceModel(QAbstractListModel *source)
         connect(source, &QObject::destroyed, this, [this] {
             m_source = nullptr;
             m_connected = false;
-            m_resetting = true;
             beginResetModel();
             clearGroups();
-            m_resetting = false;
             endResetModel();
             emit sourceModelChanged();
             emit itemCountChanged();
@@ -142,7 +139,6 @@ void JollaNotificationGroupModel::setSourceModel(QAbstractListModel *source)
             synchronizeGroups();
         }
     }
-    m_resetting = false;
     endResetModel();
     emit sourceModelChanged();
     emit itemCountChanged();
@@ -155,11 +151,9 @@ void JollaNotificationGroupModel::setGroupProperty(const QString &property)
         return;
     m_groupProperty = property;
     m_notificationProperty = QMetaProperty();
-    m_resetting = true;
     beginResetModel();
     clearGroups();
     synchronizeGroups();
-    m_resetting = false;
     endResetModel();
     emit itemCountChanged();
     emit groupPropertyChanged();
@@ -190,12 +184,10 @@ void JollaNotificationGroupModel::sourcePopulatedChanged(bool ready)
         connectSource();
         synchronizeGroups();
     } else if (m_connected) {
-        m_resetting = true;
         beginResetModel();
         clearGroups();
         if (ready)
             synchronizeGroups();
-        m_resetting = false;
         endResetModel();
         emit itemCountChanged();
     }
@@ -429,7 +421,6 @@ void JollaNotificationGroupModel::sourceDataChanged(const QModelIndex &topLeft, 
 
 void JollaNotificationGroupModel::sourceAboutToBeReset()
 {
-    m_resetting = true;
     beginResetModel();
     clearGroups();
 }
@@ -437,7 +428,6 @@ void JollaNotificationGroupModel::sourceAboutToBeReset()
 void JollaNotificationGroupModel::sourceReset()
 {
     synchronizeGroups();
-    m_resetting = false;
     endResetModel();
     emit itemCountChanged();
 }

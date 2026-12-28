@@ -75,7 +75,6 @@ private:
     int m_sourceRole;
     QMetaProperty m_sourcePopulated;
     bool m_connected;
-    bool m_resetting = false;
     QString m_groupProperty;
     QMetaProperty m_notificationProperty;
     QList<NotificationGroup *> m_groups;
