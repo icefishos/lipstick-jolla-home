@@ -322,11 +322,12 @@ void JollaNotificationGroupModel::removeNotifications(const QList<LipstickNotifi
         }
     }
 
-    for (int row = m_groups.size() - 1; row >= 0; --row) {
+    auto rows = removals.keys();
+    std::sort(rows.begin(), rows.end());
+    while (!rows.isEmpty()) {
+        const int row = rows.takeLast();
         auto *group = m_groups.at(row);
         const auto removal = removals.constFind(row);
-        if (removal == removals.cend())
-            continue;
         if (removal.value().size() == group->memberCount()) {
             const QVariant key = group->key();
             if (!key.isNull())
