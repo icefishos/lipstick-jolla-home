@@ -297,25 +297,29 @@ def pooled_string_address(data, address, load_offset, pc_offset, use_offset):
     if pc_add != (0x4478 | (register & 7) | ((register & 8) << 4)):
         return None
 
-    first, = struct.unpack_from("<H", data, use_offset)
-    if first & 0xF800 == 0x3000 and (first >> 8) & 7 == register:
-        operands = (2, first & 0xFF00)
-        immediate = first & 255
+    if use_offset == pc_offset:
+        operands = (0, register)
+        immediate = 0
     else:
-        second, = struct.unpack_from("<H", data, use_offset + 2)
-        opcode = first & 0xFBF0
-        if first & 15 != register or second & 0x8000 or opcode not in (0xF100, 0xF200):
-            return None
-        operands = (4, opcode, register, (second >> 8) & 15)
-        immediate = ((first & 0x400) << 1) | ((second >> 4) & 0x700) | (second & 255)
-        if opcode == 0xF100 and immediate < 0x400:
-            byte = immediate & 255
-            immediate = (byte, byte * 0x10001, byte * 0x1000100,
-                         byte * 0x1010101)[immediate >> 8]
-        elif opcode == 0xF100:
-            rotation = immediate >> 7
-            value = (immediate & 127) | 128
-            immediate = ((value >> rotation) | (value << (32 - rotation))) & 0xFFFFFFFF
+        first, = struct.unpack_from("<H", data, use_offset)
+        if first & 0xF800 == 0x3000 and (first >> 8) & 7 == register:
+            operands = (2, first & 0xFF00)
+            immediate = first & 255
+        else:
+            second, = struct.unpack_from("<H", data, use_offset + 2)
+            opcode = first & 0xFBF0
+            if first & 15 != register or second & 0x8000 or opcode not in (0xF100, 0xF200):
+                return None
+            operands = (4, opcode, register, (second >> 8) & 15)
+            immediate = ((first & 0x400) << 1) | ((second >> 4) & 0x700) | (second & 255)
+            if opcode == 0xF100 and immediate < 0x400:
+                byte = immediate & 255
+                immediate = (byte, byte * 0x10001, byte * 0x1000100,
+                             byte * 0x1010101)[immediate >> 8]
+            elif opcode == 0xF100:
+                rotation = immediate >> 7
+                value = (immediate & 127) | 128
+                immediate = ((value >> rotation) | (value << (32 - rotation))) & 0xFFFFFFFF
 
     word = ((address + load_offset + 4) & ~3) + displacement - address
     if not 0 <= word <= len(data) - 4:

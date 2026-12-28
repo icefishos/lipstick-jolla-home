@@ -8,6 +8,26 @@
 #include <QDebug>
 #include <QMap>
 
+namespace {
+
+__attribute__((noinline)) bool isTransientError(const QDBusError &error)
+{
+    switch (error.type()) {
+    case QDBusError::ServiceUnknown:
+    case QDBusError::NoReply:
+    case QDBusError::Timeout:
+    case QDBusError::Disconnected:
+    case QDBusError::TimedOut:
+        return true;
+    case QDBusError::Failed:
+        return error.message().contains(QLatin1String("Not ready yet."));
+    default:
+        return false;
+    }
+}
+
+}
+
 struct AppInfo
 {
     QString packageName;
@@ -63,7 +83,7 @@ QList<AppInfo> launcherReply(const QDBusPendingCall &call)
     const QDBusReply<QList<AppInfo>> reply(call);
     if (!reply.isValid()) {
         const auto error = reply.error();
-        if (error.type() != QDBusError::ServiceUnknown)
+        if (!isTransientError(error))
             qWarning() << "Invalid launcher response" << error.name() << error.message();
     }
     return reply.value();
