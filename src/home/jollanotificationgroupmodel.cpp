@@ -67,9 +67,13 @@ int JollaNotificationGroupModel::itemCount() const
 
 bool JollaNotificationGroupModel::populated() const
 {
-    if (!m_source)
-        return false;
-    return !m_sourcePopulated.isReadable() || m_sourcePopulated.read(m_source).toBool();
+    bool populated = false;
+    if (m_source) {
+        populated = true;
+        if (m_sourcePopulated.isReadable())
+            populated = m_sourcePopulated.read(m_source).toBool();
+    }
+    return populated;
 }
 
 int JollaNotificationGroupModel::rowCount(const QModelIndex &parent) const
