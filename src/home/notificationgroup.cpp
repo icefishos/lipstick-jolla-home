@@ -160,6 +160,11 @@ void NotificationGroup::removeMember(LipstickNotification *member)
     emit memberCountChanged();
 }
 
+int NotificationGroup::sequence() const
+{
+    return m_sequence;
+}
+
 const QVariant &NotificationGroup::key() const
 {
     return m_key;

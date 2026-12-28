@@ -39,7 +39,7 @@ public:
     ~NotificationGroup() override;
 
     const QVariant &key() const;
-    int sequence() const { return m_sequence; }
+    int sequence() const;
     uint latestNotificationId() const;
     quint64 timestampMilliseconds() const { return m_timestamp; }
 
