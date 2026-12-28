@@ -111,15 +111,16 @@ void MultiPointTouchDrag::setDragState(DragState state)
 
 void MultiPointTouchDrag::updateFiltering()
 {
-    if (!m_window || m_filtering == isEnabled())
+    if (!m_window)
         return;
 
-    if (isEnabled()) {
+    const bool enabled = isEnabled();
+    if (enabled && !m_filtering) {
         setDragState(Idle);
         resetDelta();
         m_window->installEventFilter(this);
         m_filtering = true;
-    } else {
+    } else if (!enabled && m_filtering) {
         m_window->removeEventFilter(this);
         m_filtering = false;
         setDragState(Rejected);
