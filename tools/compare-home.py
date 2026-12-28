@@ -311,6 +311,17 @@ def pooled_string_address(data, address, load_offset, pc_offset, use_offset):
         if first & 0xF800 == 0x3000 and (first >> 8) & 7 == register:
             operands = (2, first & 0xFF00)
             immediate = first & 255
+        elif (load & 0xF800 == 0x4800 and pc_offset == load_offset + 6
+              and use_offset == pc_offset + 2 and first & 0xFF87 == 0x4400 | register):
+            # GCC reuses the string length as the offset into the pool.
+            source = (first >> 3) & 15
+            move, intervening = struct.unpack_from("<HH", data, load_offset + 2)
+            if (source == register or move >> 8 != 0x20 | source
+                    or intervening & 0xF800 != 0x6800
+                    or intervening & 7 in (source, register)):
+                return None
+            operands = (2, first)
+            immediate = move & 255
         else:
             second, = struct.unpack_from("<H", data, use_offset + 2)
             opcode = first & 0xFBF0
