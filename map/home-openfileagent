@@ -6,7 +6,7 @@ _ZNK13OpenFileAgent3urlEv 0x59fac 0xe
 _ZNK13OpenFileAgent11displayNameEv 0x59fbc 0x8e
 _ZNK13OpenFileAgent6isFileEv 0x5a04c 0x6
 _ZNK13OpenFileAgent6parentERK11QModelIndex 0x5a054 0x10
-_ZNK13OpenFileAgent9roleNamesEv 0x5a970 0x2d6
+_ZNK13OpenFileAgent9roleNamesEv 0x5a970 0x2d4
 _ZN13OpenFileAgentC1EP7QObject 0x5b3d8 0x2b0
 _ZN13OpenFileAgentD1Ev 0x5b688 0x250
 _ZN13OpenFileAgentD2Ev 0x5b688 0x250

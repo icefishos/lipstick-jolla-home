@@ -102,7 +102,8 @@ int OpenFileAgent::columnCount(const QModelIndex &parent) const
 
 QHash<int, QByteArray> OpenFileAgent::roleNames() const
 {
-    return {{0, "actionName"}, {1, "actionIcon"}};
+    static const QHash<int, QByteArray> roles = {{0, "actionName"}, {1, "actionIcon"}};
+    return roles;
 }
 
 QUrl OpenFileAgent::url() const
