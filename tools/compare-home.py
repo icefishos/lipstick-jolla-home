@@ -72,7 +72,7 @@ def rtti_targets(elf):
     for symbol in symbols.iter_symbols():
         if symbol["st_info"]["type"] != "STT_OBJECT" or symbol["st_shndx"] == "SHN_UNDEF":
             continue
-        if symbol.name.startswith(("_ZTI", "_ZTS", "_ZTV")):
+        if symbol.name.startswith(("_ZTI", "_ZTS", "_ZTV")) or symbol.name.endswith("16staticMetaObjectE"):
             targets[symbol.name].add(symbol["st_value"])
         if symbol.name in ("_ZTVN10__cxxabiv117__class_type_infoE",
                            "_ZTVN10__cxxabiv120__si_class_type_infoE",
@@ -740,12 +740,12 @@ def main():
         data_map = Path("map/data-targets")
         if got is not None and data_map.exists():
             data_sections = [section for section in elf.iter_sections()
-                             if section.name in (".data", ".bss")]
+                             if section.name in (".data", ".data.rel.ro", ".bss")]
             for name, entries in load_mappings([data_map]).items():
                 for address, size in entries:
                     if not any(section["sh_addr"] <= address < address + size
                                <= section["sh_addr"] + section["sh_size"] for section in data_sections):
-                        parser.error(f"{name} map entry 0x{address:x} is outside .data and .bss")
+                        parser.error(f"{name} map entry 0x{address:x} is outside mapped data sections")
                     got[3][name].add(address)
         for symbol in funcs(elf):
             if symbol["st_shndx"] != "SHN_UNDEF":
