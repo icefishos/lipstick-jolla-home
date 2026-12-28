@@ -161,18 +161,18 @@ void JollaNotificationGroupModel::setGroupProperty(const QString &property)
 
 void JollaNotificationGroupModel::connectSource()
 {
+    connect(m_source, SIGNAL(dataChanged(QModelIndex,QModelIndex)),
+            this, SLOT(sourceDataChanged(QModelIndex,QModelIndex)));
     connect(m_source, SIGNAL(rowsInserted(QModelIndex,int,int)),
             this, SLOT(sourceRowsInserted(QModelIndex,int,int)));
     connect(m_source, SIGNAL(rowsAboutToBeRemoved(QModelIndex,int,int)),
             this, SLOT(sourceRowsAboutToBeRemoved(QModelIndex,int,int)));
     connect(m_source, SIGNAL(rowsAboutToBeMoved(QModelIndex,int,int,QModelIndex,int)),
             this, SLOT(sourceRowsAboutToBeMoved(QModelIndex,int,int,QModelIndex,int)));
-    connect(m_source, SIGNAL(dataChanged(QModelIndex,QModelIndex,QVector<int>)),
-            this, SLOT(sourceDataChanged(QModelIndex,QModelIndex)));
     connect(m_source, SIGNAL(modelAboutToBeReset()), this, SLOT(sourceAboutToBeReset()));
     connect(m_source, SIGNAL(modelReset()), this, SLOT(sourceReset()));
-    if (m_source->metaObject()->indexOfSignal("clearRequested()") >= 0)
-        connect(m_source, SIGNAL(clearRequested()), this, SIGNAL(clearRequested()));
+    if (m_source->metaObject()->indexOfSignal("clearRequested()") != -1)
+        connect(this, SIGNAL(clearRequested()), m_source, SIGNAL(clearRequested()));
     m_connected = true;
 }
 
