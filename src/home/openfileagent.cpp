@@ -76,22 +76,28 @@ int OpenFileAgent::columnCount(const QModelIndex &parent) const
 
 QVariant OpenFileAgent::data(const QModelIndex &index, int role) const
 {
-    const int row = index.row();
-    if (row < 0 || row >= m_items.size())
+    const Item *item = m_items.value(index.row());
+    if (!item)
         return {};
-    const Item &item = *m_items.at(row);
-    if (item.native) {
-        if (role == 0)
-            return item.native->title();
-        if (role == 1)
-            return item.native->iconId();
-    } else if (item.android) {
-        if (role == 0)
-            return item.android->displayTitle();
-        if (role == 1)
-            return item.android->iconSource();
+
+    switch (role) {
+    case 0:
+        if (item->native)
+            return item->native->title();
+        if (item->android)
+            return item->android->displayTitle();
+        qWarning() << "No item data on OpenFileAgent";
+        return QString();
+    case 1:
+        if (item->native)
+            return item->native->iconId();
+        if (item->android)
+            return item->android->iconSource();
+        qWarning() << "No item data on OpenFileAgent";
+        return QString();
+    default:
+        return {};
     }
-    return {};
 }
 
 QHash<int, QByteArray> OpenFileAgent::roleNames() const
