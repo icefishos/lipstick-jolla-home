@@ -157,3 +157,8 @@ _ZN12EventsWindowC2EP7QObject ascii! 0x200 0x20a 0x20e
 _ZN12EventsWindowC2EP7QObject ascii! 0x254 0x25a 0x25c
 _ZN12LauncherViewC1EP7QObject ascii! 0x9a 0xa0 0xa2
 _ZN12LauncherViewC2EP7QObject ascii! 0x9a 0xa0 0xa2
+_ZN11WindowCache18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv ascii! 0x14a 0x150 0x150
+_ZN11WindowCache8saveGrabEv qstring! 0x8e 0x98 0x98
+_ZN14MruSortedModel15handleRowsMovedERK11QModelIndexiiS2_i ascii! 0x380 0x388 0x388 0x38c
+_ZN14VoicecallAgent4DialERK7QString ascii! 0xe 0x14 0x14 0x2a
+_ZN9FileUtils14uniqueFileNameERK7QStringS2_ ascii! 0x2a 0x2e 0x2e

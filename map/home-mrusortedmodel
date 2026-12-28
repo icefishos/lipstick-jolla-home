@@ -24,3 +24,4 @@ _ZN14MruSortedModel11qt_metacallEN11QMetaObject4CallEiPPv 0x640b0 0x62
 _ZN14MruSortedModelD2Ev 0x64114 0x58
 _ZN14MruSortedModelD1Ev 0x64114 0x58
 _ZN14MruSortedModelD0Ev 0x6416c 0x60
+_ZNK14MruSortedModel5indexEiiRK11QModelIndex.localalias 0x42d30 0x2c
