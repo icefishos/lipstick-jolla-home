@@ -303,7 +303,7 @@ matches. Rows count symbol aliases and candidate objects separately. Unwind
 and dynamic symbols supply additional entry addresses from the stripped ELF,
 and the inventory may miss entries that lack both.
 
-The current object report has 1448 verified matches, 4 masked matches,
+The current object report has 1449 verified matches, 3 masked matches,
 270 differences, and 112 known entries without a map. OfonoErrorNotification now
 matches at all fourteen mapped rows with unresolved data fields masked.
 Both constructor variants verify, including their configuration key and
@@ -328,7 +328,7 @@ relocations still count as masked. The regular build selects the matching
 storage listener definitions for the three map helpers that also appear in
 moc output.
 
-The linked report has 1446 verified rows, 2 masked rows, 207
+The linked report has 1447 verified rows, one masked row, 207
 differences, and 112 known entries without a map. All mapped entries have
 linked candidates. Exported Qt helpers are mapped from the reference symbol
 table, with separate addresses recorded for verified local clones.
