@@ -72,7 +72,10 @@ def rtti_targets(elf):
     for symbol in symbols.iter_symbols():
         if symbol["st_info"]["type"] != "STT_OBJECT" or symbol["st_shndx"] == "SHN_UNDEF":
             continue
-        if symbol.name.startswith(("_ZTI", "_ZTS", "_ZTV")) or symbol.name.endswith("16staticMetaObjectE"):
+        index = symbol["st_shndx"]
+        in_writable_data = isinstance(index, int) and elf.get_section(index).name in (".data", ".bss")
+        if (in_writable_data or symbol.name.startswith(("_ZTI", "_ZTS", "_ZTV"))
+                or symbol.name.endswith("16staticMetaObjectE")):
             targets[symbol.name].add(symbol["st_value"])
         if symbol.name in ("_ZTVN10__cxxabiv117__class_type_infoE",
                            "_ZTVN10__cxxabiv120__si_class_type_infoE",
@@ -461,8 +464,20 @@ def read_objects(directory, names, string_groups):
                 symbols = elf.get_section(section["sh_link"])
                 for rel in section.iter_relocations():
                     symbol = symbols.get_symbol(rel["r_info_sym"])
+                    name = symbol.name
+                    index = symbol["st_shndx"]
+                    if (rel["r_info_type"] == ARM_REL32 and symbol["st_info"]["type"] == "STT_SECTION"
+                            and isinstance(index, int)):
+                        data_section = elf.get_section(index)
+                        if data_section.name.startswith(".bss"):
+                            # A single object spanning the section has the same base.
+                            section_objects = {obj.name for obj in symbols.iter_symbols()
+                                     if obj["st_shndx"] == index and obj["st_info"]["type"] == "STT_OBJECT"
+                                     and obj["st_value"] == 0 and obj["st_size"] == data_section["sh_size"]}
+                            if len(section_objects) == 1:
+                                name = section_objects.pop()
                     relocs[section["sh_info"]][rel["r_offset"]] = (
-                        rel["r_info_type"], symbol.name, symbol["st_shndx"] == "SHN_UNDEF")
+                        rel["r_info_type"], name, index == "SHN_UNDEF")
                     index = symbol["st_shndx"]
                     if (rel["r_info_type"] == ARM_REL32 and symbol["st_info"]["type"] == "STT_FUNC"
                             and symbol["st_value"] & 1 and isinstance(index, int)):
