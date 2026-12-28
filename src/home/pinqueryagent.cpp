@@ -310,23 +310,23 @@ bool PinQueryAgent::selectSim()
 
 void PinQueryAgent::updateSimState()
 {
-    const QString oldPath = m_path;
-    const QString oldName = m_simName;
-    const auto oldSimStatus = m_simStatus;
-    const bool oldRequired = m_required;
+    const struct {
+        QString path;
+        QString name;
+        SimStatus status;
+        bool required;
+    } previous{m_path, m_simName, m_simStatus, m_required};
     if (selectSim()) {
-        if (m_path != oldPath)
+        if (m_path != previous.path)
             emit modemPathChanged();
-        if (m_simStatus != oldSimStatus)
+        if (m_simStatus != previous.status)
             emit simStatusChanged();
-        if (m_required != oldRequired)
+        if (m_required != previous.required)
             emit simPinRequiredChanged();
 
         if (!m_required)
             setSimPinCompleted(true);
-        if ((!oldRequired && m_required)
-                || (oldRequired && m_required && oldPath != m_path)
-                || m_pinAdvanceRequested)
+        if ((m_required && (!previous.required || previous.path != m_path)) || m_pinAdvanceRequested)
             showPinInput();
     }
 }
