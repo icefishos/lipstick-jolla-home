@@ -113,28 +113,33 @@ void JollaNotificationGroupModel::setSourceModel(QAbstractListModel *source)
         return;
 
     beginResetModel();
-    if (m_source)
-        disconnect(m_source, nullptr, this, nullptr);
     clearGroups();
-    m_source = source;
-    m_sourceRole = source ? source->roleNames().key("object", -1) : -1;
-    m_sourcePopulated = source ? source->metaObject()->property(source->metaObject()->indexOfProperty("populated"))
-                               : QMetaProperty();
-    m_connected = false;
-    if (source) {
-        connect(source, &QObject::destroyed, this, [this] {
-            m_source = nullptr;
-            m_connected = false;
-            beginResetModel();
-            clearGroups();
-            endResetModel();
-            emit sourceModelChanged();
-            emit itemCountChanged();
-            emit populatedChanged(false);
-        });
-        if (m_sourcePopulated.hasNotifySignal())
-            connect(source, SIGNAL(populatedChanged(bool)), this, SLOT(sourcePopulatedChanged(bool)));
+    if (m_source) {
+        disconnect(m_source, nullptr, this, nullptr);
         if (populated()) {
+            m_source = nullptr;
+            emit populatedChanged(false);
+        }
+    }
+
+    m_sourceRole = -1;
+    m_sourcePopulated = QMetaProperty();
+    m_connected = false;
+    m_source = source;
+    if (m_source) {
+        const auto roles = m_source->roleNames();
+        for (auto it = roles.cbegin(); it != roles.cend(); ++it) {
+            if (it.value() == "object") {
+                m_sourceRole = it.key();
+                break;
+            }
+        }
+
+        const auto *meta = m_source->metaObject();
+        m_sourcePopulated = meta->property(meta->indexOfProperty("populated"));
+        if (m_sourcePopulated.isReadable())
+            connect(m_source, SIGNAL(populatedChanged(bool)), this, SLOT(sourcePopulatedChanged(bool)));
+        if (!m_sourcePopulated.isReadable() || m_sourcePopulated.read(m_source).toBool()) {
             connectSource();
             synchronizeGroups();
         }
@@ -142,7 +147,8 @@ void JollaNotificationGroupModel::setSourceModel(QAbstractListModel *source)
     endResetModel();
     emit sourceModelChanged();
     emit itemCountChanged();
-    emit populatedChanged(populated());
+    if (populated())
+        emit populatedChanged(true);
 }
 
 void JollaNotificationGroupModel::setGroupProperty(const QString &property)
