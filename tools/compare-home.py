@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: LGPL-2.1-only
 """Compare the ARM home build with mapped reference functions."""
 
 import argparse

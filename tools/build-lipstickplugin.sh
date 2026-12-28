@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: LGPL-2.1-only
 # Builds the reconstructed Sailfish.Lipstick QML plugin into build/lipstickplugin/.
 set -euo pipefail
 

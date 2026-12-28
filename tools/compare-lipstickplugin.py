@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: LGPL-2.1-only
 """Compare the rebuilt Sailfish.Lipstick plugin with the shipped one, function by function.
 
 Functions are matched by symbol name. File-local functions, which the shipped plugin

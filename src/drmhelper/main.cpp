@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: LGPL-2.1-only
+
 // Waits until some DRM device has a connected connector with modes.
 #include <fcntl.h>
 #include <stdio.h>

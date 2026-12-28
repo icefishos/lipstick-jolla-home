@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: LGPL-2.1-only
+
 // Privileged helper of lipstick-security-ui: answers systemd password requests and polkit authentication.
 // NONMATCHING: main is 4 bytes short, register allocation differs.
 #include <stdio.h>

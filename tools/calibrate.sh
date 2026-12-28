@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: LGPL-2.1-only
 # Rebuild files of Jolla's open lipstick-qt5 and compare them with the shipped library.
 cd "$(dirname "$0")/.."; . tools/env.sh
 R=$PWD/$(ls -d ref/usr/src/debug/lipstick*)/src; I="-I$R -I$R/utilities -I$R/compositor -I$R/components $SYS"

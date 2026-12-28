@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: LGPL-2.1-only
 # Fetch Jolla's 5.2.0.23 binaries (never committed) and prepare the tools. Needs the 5.2.0.23 SDK in /srv/sailfishos.
 set -e; cd "$(dirname "$0")/.."; mkdir -p orig ref build tools/bin
 U=https://releases.jolla.com/releases/5.2.0.23/jolla/armv7hl

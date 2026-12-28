@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: LGPL-2.1-only
+
 #ifndef SHUTDOWNMODE_H
 #define SHUTDOWNMODE_H
 

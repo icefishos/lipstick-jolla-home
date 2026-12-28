@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: LGPL-2.1-only
+
 #include <QCoreApplication>
 #include <QLocale>
 #include <QQmlEngine>

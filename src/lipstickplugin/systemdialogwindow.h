@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: LGPL-2.1-only
+
 #ifndef SYSTEMDIALOGWINDOW_H
 #define SYSTEMDIALOGWINDOW_H
 

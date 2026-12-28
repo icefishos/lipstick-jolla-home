@@ -375,3 +375,8 @@ The code also compiles against Debian's Qt 5.15.8 with GCC 12, except for
 the units that use BluezQt. Those need Sailfish's BluezQt: Debian's 5.103
 lacks `Adapter::isConnected`, `Adapter::connectedChanged`,
 `Manager::pairWithDevice` and the `KeyboardDisplay` agent capability.
+
+## Licence
+
+LGPL 2.1 only, see `LICENSE`. This covers the reconstructed sources here, not the packages from Jolla that
+`tools/setup.sh` fetches for comparison.

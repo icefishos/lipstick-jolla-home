@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: LGPL-2.1-only
+
 #ifndef BLUETOOTHSYSTEMAGENT_H
 #define BLUETOOTHSYSTEMAGENT_H
 

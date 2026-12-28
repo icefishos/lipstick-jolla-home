@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: LGPL-2.1-only
 """fncmp.py OBJ REF [REFSYMS | @MAP]: compare each function in OBJ with REF's bytes, masking relocated words.
 MAP has lines "symbol address size" for stripped references."""
 import sys

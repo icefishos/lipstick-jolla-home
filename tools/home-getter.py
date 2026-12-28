@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LGPL-2.1-only
 """Extract the AppBlacklist getter for a Thumb-1 objdiff comparison."""
 
 import struct

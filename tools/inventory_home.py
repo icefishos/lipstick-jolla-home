@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: LGPL-2.1-only
 """List known entry addresses in the stripped home executable."""
 
 import csv
