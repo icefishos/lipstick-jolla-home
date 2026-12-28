@@ -402,7 +402,9 @@ void JollaNotificationGroupModel::updateNotification(LipstickNotification *notif
 [[gnu::noinline]]
 void JollaNotificationGroupModel::updateNotification(LipstickNotification *notification)
 {
-    for (auto it = m_groups.begin(); it != m_groups.end(); ++it) {
+    auto it = m_groups.begin();
+    const auto end = m_groups.end();
+    for (; it != end; ++it) {
         auto *group = *it;
         if (group->contains(notification)) {
             updateNotification(notification, group, int(it - m_groups.begin()));
