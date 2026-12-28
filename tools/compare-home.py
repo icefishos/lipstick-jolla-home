@@ -555,6 +555,7 @@ def compare(candidate, reference, address, targets, imports, rodata, got=None):
     normalized = bytearray(code)
     unresolved = Counter()
     unresolved_data = set()
+    got_base_difference = None
     for offset, kind, name, external in relocs:
         if offset + 4 > len(code):
             return "unsupported-relocation", f"type {kind} at +0x{offset:x}"
@@ -576,7 +577,8 @@ def compare(candidate, reference, address, targets, imports, rodata, got=None):
             addend, = struct.unpack_from("<i", code, offset)
             displacement, = struct.unpack_from("<i", reference, offset)
             if address + offset + displacement - addend != got[0]:
-                return "data-target-diff", f"GOT base differs at +0x{offset:x}"
+                # The encoded addend depends on the position of the PC add.
+                got_base_difference = f"GOT base differs at +0x{offset:x}"
         elif got is not None and kind == ARM_GOT_BREL:
             addend, = struct.unpack_from("<i", code, offset)
             displacement, = struct.unpack_from("<i", reference, offset)
@@ -687,6 +689,8 @@ def compare(candidate, reference, address, targets, imports, rodata, got=None):
     for offset, (actual, expected) in enumerate(zip(normalized, reference)):
         if actual != expected:
             return "instruction-diff", f"first difference at +0x{offset:x}"
+    if got_base_difference is not None:
+        return "data-target-diff", got_base_difference
     if unresolved:
         return "masked-match", ", ".join(f"{n} {kind}" for kind, n in sorted(unresolved.items()))
     return "verified-match", alignment_note
