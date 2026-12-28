@@ -20,10 +20,11 @@ Flags come from the debug info of Jolla's lipstick-qt5 build.
 | lipstick-obex-ui | 25220 | ~73 | - |
 | lipstick-windowprompt | 47440 | ~152 | - |
 | lipstick-security-ui | 79608 | ~211 | - |
-| libsailfishlipstickplugin | 122292 | ~399 | - (keeps symbol names) |
+| libsailfishlipstickplugin | 122292 | 642 | 630 match, 12 differ |
 | lipstick | 266624 | ~854 | Matching in progress |
 
-Counts are unwind entries of the 5.1 build, so approximate.
+Counts are unwind entries of the 5.1 build, so approximate. The plugin's
+count is of the 5.2 build and includes inline functions and templates.
 
 ## Home executable
 
@@ -340,3 +341,37 @@ in the PIE build. The comparator identifies C++ type information and
 unambiguous primary vtables in the stripped reference using RTTI. The data
 map identifies Qt metaobjects by class name and metacall or accessor address. Local data
 slots without identified targets remain masked.
+
+## Sailfish.Lipstick QML plugin
+
+    tools/build-lipstickplugin.sh     # build the plugin into build/lipstickplugin/
+    .venv/bin/python tools/compare-lipstickplugin.py    # compare every function
+
+The sources in `src/lipstickplugin/` cover the whole plugin and link with
+no undefined symbols. The compare tool pairs functions by symbol name.
+`map/lipstickplugin-locals` lists the local ones, whose names it cannot
+read from the original.
+
+| Result | Functions |
+|---|---|
+| Match | 599 |
+| Match with relocation fields masked | 31 |
+| Differ | 12 |
+| Missing | 0 |
+
+The differing functions are eight in PeekFilter (touch and event handling,
+state changes, region update, item change, orientation, two resize
+handlers), two in BluetoothSystemAgent, the permission check in
+LaunchManager, and the MouseTracker registration. They differ in register
+choice, block order and inlining.
+
+The Qt metadata and QML registrations are the same as the original's. In
+ARM QEMU both plugins gave the same output when a QML engine created each
+type, and for synthetic touch and mouse gestures on PeekFilter. Bluetooth
+pairing and transfers, permission prompts, mouse detection through MCE
+and compositor window properties need a device and remain unverified.
+
+The code also compiles against Debian's Qt 5.15.8 with GCC 12, except for
+the units that use BluezQt. Those need Sailfish's BluezQt: Debian's 5.103
+lacks `Adapter::isConnected`, `Adapter::connectedChanged`,
+`Manager::pairWithDevice` and the `KeyboardDisplay` agent capability.
