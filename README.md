@@ -57,7 +57,7 @@ check only those units.
 | WindowType | All mapped functions match. |
 
 The PersistentSwitcherModel, SwitcherModel, and JollaSystemInfo objects link with the
-launcher-matching code. The home executable has yet to link. FileUtils,
+launcher-matching code. See below for the full executable build. FileUtils,
 Latch, WindowType, launcher matching, and MRU and persistent model operations were
 smoke-tested under armv7hl QEMU.
 
@@ -329,10 +329,11 @@ relocations still count as masked. The regular build selects the matching
 storage listener definitions for the three map helpers that also appear in
 moc output.
 
-The linked report has 1483 verified rows and 196
-differences, and 97 known entries without a map. All mapped entries have
-linked candidates. Exported Qt helpers are mapped from the reference symbol
-table, with separate addresses recorded for verified local clones.
+The linked report has 1,539 verified rows, one match with masked relocation
+fields, and 185 differences. Four mapped rows lack a linked candidate, and
+69 known entries lack a map. Exported Qt helpers are mapped from the
+reference symbol table, with separate addresses recorded for verified local
+clones.
 
 The comparator also verifies PC-relative references to the GOT base and
 GOT slots identified by dynamic symbol relocations. It verifies mapped local
