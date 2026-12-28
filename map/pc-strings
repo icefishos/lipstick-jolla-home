@@ -240,3 +240,4 @@ _ZN14VoicecallAgentC2EP7QObject ascii! 0x11a 0x11e 0x120
 _ZN14VoicecallAgentC2EP7QObject ascii! 0x1e0 0x1e8 0x1e8 0x1ec
 _ZN14VoicecallAgentC2EP7QObject ascii! 0x210 0x216 0x216
 _ZN14VoicecallAgentC2EP7QObject ascii! 0x226 0x22e 0x230
+_ZNK27JollaNotificationGroupModel9roleNamesEv ascii! 0x10 0x16 0x1a
