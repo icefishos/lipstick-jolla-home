@@ -312,11 +312,11 @@ void JollaNotificationGroupModel::sourceRowsAboutToBeRemoved(const QModelIndex &
 
 void JollaNotificationGroupModel::removeNotifications(const QList<LipstickNotification *> &notifications)
 {
-    QHash<NotificationGroup *, QList<LipstickNotification *>> removals;
+    QHash<int, QList<LipstickNotification *>> removals;
     for (auto *notification : notifications) {
-        for (auto *group : m_groups) {
-            if (group->contains(notification)) {
-                removals[group].append(notification);
+        for (int row = 0; row < m_groups.size(); ++row) {
+            if (m_groups.at(row)->contains(notification)) {
+                removals[row].append(notification);
                 break;
             }
         }
@@ -324,7 +324,7 @@ void JollaNotificationGroupModel::removeNotifications(const QList<LipstickNotifi
 
     for (int row = m_groups.size() - 1; row >= 0; --row) {
         auto *group = m_groups.at(row);
-        const auto removal = removals.constFind(group);
+        const auto removal = removals.constFind(row);
         if (removal == removals.cend())
             continue;
         if (removal.value().size() == group->memberCount()) {
