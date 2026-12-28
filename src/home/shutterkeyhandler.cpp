@@ -56,19 +56,18 @@ bool ShutterKeyHandler::eventFilter(QObject *, QEvent *event)
     if (!m_resourceGranted)
         return false;
 
-    switch (event->type()) {
-    case QEvent::KeyPress:
+    if (event->type() == QEvent::KeyPress) {
         if (static_cast<QKeyEvent *>(event)->key() != Qt::Key_Camera)
             return false;
         if (m_enabled)
             m_timer.start();
         return true;
-    case QEvent::KeyRelease:
+    }
+    if (event->type() == QEvent::KeyRelease) {
         if (static_cast<QKeyEvent *>(event)->key() != Qt::Key_Camera)
             return false;
         m_timer.stop();
         return true;
-    default:
-        return false;
     }
+    return false;
 }
