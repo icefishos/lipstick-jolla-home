@@ -134,13 +134,14 @@ void NotificationGroup::addMember(LipstickNotification *member)
     emit memberCountChanged();
 }
 
-uint NotificationGroup::maximumMemberId() const
+[[gnu::always_inline]] inline uint NotificationGroup::maximumMemberId() const
 {
     if (m_members.isEmpty())
         return 0;
     auto it = m_members.cbegin();
+    const auto end = m_members.cend();
     uint id = (*it++)->id();
-    for (; it != m_members.cend(); ++it)
+    for (; it != end; ++it)
         id = qMax(id, (*it)->id());
     return id;
 }
@@ -148,7 +149,7 @@ uint NotificationGroup::maximumMemberId() const
 void NotificationGroup::removeMember(LipstickNotification *member)
 {
     const int row = m_members.indexOf(member);
-    if (row < 0)
+    if (row == -1)
         return;
 
     m_members.removeAt(row);
