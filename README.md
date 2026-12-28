@@ -303,7 +303,7 @@ matches. Rows count symbol aliases and candidate objects separately. Unwind
 and dynamic symbols supply additional entry addresses from the stripped ELF,
 and the inventory may miss entries that lack both.
 
-The current object report has 1228 verified matches, 110 masked matches,
+The current object report has 1260 verified matches, 78 masked matches,
 268 differences, and 131 known entries without a map. OfonoErrorNotification now
 matches at all fourteen mapped rows with unresolved data fields masked.
 Both constructor variants verify, including their configuration key and
@@ -328,7 +328,7 @@ relocations still count as masked. The regular build selects the matching
 storage listener definitions for the three map helpers that also appear in
 moc output.
 
-The linked report has 1226 verified rows, 108 masked rows, 205
+The linked report has 1258 verified rows, 76 masked rows, 205
 differences, and 131 known entries without a map. All mapped entries have
 linked candidates. Exported Qt helpers are mapped from the reference symbol
 table, with separate addresses recorded for verified local clones.
@@ -338,5 +338,5 @@ GOT slots identified by dynamic symbol relocations. It verifies mapped local
 Thumb targets through fixed slots in the reference and relative relocations
 in the PIE build. The comparator identifies C++ type information and
 unambiguous primary vtables in the stripped reference using RTTI. The data
-map identifies Qt metaobjects by class name and verified metacall address. Local data
+map identifies Qt metaobjects by class name and metacall or accessor address. Local data
 slots without identified targets remain masked.
