@@ -336,32 +336,31 @@ void JollaNotificationGroupModel::removeNotifications(const QList<LipstickNotifi
 void JollaNotificationGroupModel::removeGroupMembers(const QList<LipstickNotification *> &members,
                                                      NotificationGroup *group, int row)
 {
-    if (group->memberCount() == members.size()) {
+    if (group->memberCount() != members.size()) {
+        int urgency;
+        int priority;
+        quint64 timestamp;
+        if (group->removalChangesOrder(members, urgency, priority, timestamp)) {
+            const int destination = findInsertionRow(m_groups, priority, timestamp,
+                                                     group->latestNotificationId(),
+                                                     std::numeric_limits<int>::max());
+            if (destination > row + 1) {
+                beginMoveRows({}, row, row, {}, destination);
+                m_groups.insert(destination, group);
+                m_groups.removeAt(row);
+                endMoveRows();
+            }
+        }
+        return group->removeMembers(members);
+    } else {
         beginRemoveRows({}, row, row);
         const QVariant &key = group->key();
         if (!key.isNull())
             m_groupsByKey.remove(key);
         m_groups.removeAt(row);
         endRemoveRows();
-        group->deleteLater();
-        return;
+        return group->deleteLater();
     }
-
-    int urgency;
-    int priority;
-    quint64 timestamp;
-    if (group->removalChangesOrder(members, urgency, priority, timestamp)) {
-        const int destination = findInsertionRow(m_groups, priority, timestamp,
-                                                 group->latestNotificationId(),
-                                                 std::numeric_limits<int>::max());
-        if (destination > row + 1) {
-            beginMoveRows({}, row, row, {}, destination);
-            m_groups.insert(destination, group);
-            m_groups.removeAt(row);
-            endMoveRows();
-        }
-    }
-    group->removeMembers(members);
 }
 
 [[gnu::noinline, gnu::optimize("no-inline-functions")]]
