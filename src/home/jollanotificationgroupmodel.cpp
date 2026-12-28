@@ -180,16 +180,15 @@ void JollaNotificationGroupModel::connectSource()
 
 void JollaNotificationGroupModel::sourcePopulatedChanged(bool ready)
 {
-    if (ready && !m_connected) {
-        connectSource();
-        synchronizeGroups();
-    } else if (m_connected) {
+    if (m_connected) {
         beginResetModel();
         clearGroups();
         if (ready)
             synchronizeGroups();
         endResetModel();
-        emit itemCountChanged();
+    } else if (ready) {
+        connectSource();
+        synchronizeGroups();
     }
     emit populatedChanged(populated());
 }
