@@ -132,9 +132,11 @@ void CoverActionModel::update()
         const QVariant value = m_surface->windowProperties().value("_APP_COVER_ACTION");
         const QStringList fields = value.toString().split("\n");
         if (fields.size() > 4 && (fields.size() - 1) % 4 == 0) {
-            for (int i = 1; i < fields.size(); i += 4) {
-                const Action action{fields.at(i - 1), fields.at(i), fields.at(i + 1).toInt(),
-                                    QUrl(fields.at(i + 2))};
+            for (int i = 0; i < (fields.size() - 1) / 4; ++i) {
+                const int offset = 4 * i;
+                const int argument = QString(fields.at(offset + 2)).toInt();
+                const Action action(fields.at(offset), fields.at(offset + 1), argument,
+                                    QUrl(fields.at(offset + 3)));
                 m_actions.append(action);
                 qCDebug(lipstickLog) << QString("Added action: %1 %2").arg(m_actions.count() - 1).arg(action.iconSource().toString());
             }
