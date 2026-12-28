@@ -46,7 +46,9 @@ private:
         QString service;
         QString method;
         int argument;
-        QUrl iconSource;
+        QUrl iconUrl;
+
+        QUrl iconSource() const;
     };
 
     int m_window;

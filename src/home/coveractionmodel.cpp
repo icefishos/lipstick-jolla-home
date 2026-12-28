@@ -11,6 +11,11 @@
 #include <lipstickcompositor.h>
 #include <lipstickcompositorwindow.h>
 
+__attribute__((noinline)) QUrl CoverActionModel::Action::iconSource() const
+{
+    return iconUrl;
+}
+
 CoverActionModel::CoverActionModel(QObject *parent)
     : QAbstractListModel(parent)
     , m_window(0)
@@ -30,7 +35,7 @@ QVariant CoverActionModel::data(const QModelIndex &index, int role) const
     const int row = index.row();
     if (row >= 0 && row < m_actions.size()) {
         if (role == Qt::UserRole + 1)
-            return m_actions.at(row).iconSource;
+            return m_actions.at(row).iconSource();
         if (role == Qt::UserRole + 2)
             return row;
     }
@@ -92,7 +97,7 @@ void CoverActionModel::update()
                 const Action action{fields.at(i - 1), fields.at(i), fields.at(i + 1).toInt(),
                                     QUrl(fields.at(i + 2))};
                 m_actions.append(action);
-                qDebug() << QString("Added action: %1 %2").arg(m_actions.count() - 1).arg(action.iconSource.toString());
+                qDebug() << QString("Added action: %1 %2").arg(m_actions.count() - 1).arg(action.iconSource().toString());
             }
             const bool background = QVariant(fields.last()).toBool();
             if (m_background != background) {
