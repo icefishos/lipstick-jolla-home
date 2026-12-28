@@ -11,3 +11,4 @@ _ZN19HWKbdLayoutSwitcher11qt_metacastEPKc 0x67c4c 0x30
 _ZN19HWKbdLayoutSwitcher11qt_metacallEN11QMetaObject4CallEiPPv 0x67c7c 0x4
 _ZN5QListI9QFileInfoED1Ev 0x5fc80 0x52
 _ZN5QListI9QFileInfoED2Ev 0x5fc80 0x52
+_ZN5QHashIi15QHashDummyValueE11deleteNode2EPN9QHashData4NodeE 0x5fc1c 0x2
