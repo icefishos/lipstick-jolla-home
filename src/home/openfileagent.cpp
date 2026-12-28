@@ -69,11 +69,6 @@ int OpenFileAgent::rowCount(const QModelIndex &parent) const
     return m_items.size();
 }
 
-int OpenFileAgent::columnCount(const QModelIndex &parent) const
-{
-    return parent.isValid() ? 0 : 1;
-}
-
 QVariant OpenFileAgent::data(const QModelIndex &index, int role) const
 {
     const Item *item = m_items.value(index.row());
@@ -98,6 +93,11 @@ QVariant OpenFileAgent::data(const QModelIndex &index, int role) const
     default:
         return {};
     }
+}
+
+int OpenFileAgent::columnCount(const QModelIndex &parent) const
+{
+    return parent.isValid() ? 0 : 1;
 }
 
 QHash<int, QByteArray> OpenFileAgent::roleNames() const
