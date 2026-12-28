@@ -92,11 +92,14 @@ int MruSortedModel::mapRowToSource(int row)
 
 void MruSortedModel::touch(int row)
 {
-    if (sourceModel() && row > 0 && row < sourceModel()->rowCount()) {
-        beginMoveRows(QModelIndex(), row, row, QModelIndex(), 0);
-        m_rows.move(row, 0);
-        endMoveRows();
-    }
+    if (!sourceModel())
+        return;
+    if (row <= 0 || row >= sourceModel()->rowCount())
+        return;
+
+    beginMoveRows(QModelIndex(), row, row, QModelIndex(), 0);
+    m_rows.move(row, 0);
+    endMoveRows();
 }
 
 void MruSortedModel::handleRowsInserted(const QModelIndex &, int start, int end)
