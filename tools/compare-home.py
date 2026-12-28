@@ -361,13 +361,15 @@ def read_pooled_string(data, offset, wide):
     if not 0 <= offset < len(data):
         return None
     end = data.find(b"\0", offset, offset + 256)
-    if end <= offset:
+    if end < offset:
         return None
     value = data[offset:end]
     return value if all(32 <= byte < 127 for byte in value) else None
 
 
 def pooled_string_references(data, address, groups, pools):
+    resolved = []
+    incomplete_loads = set()
     for load, pc_add, uses, wide, complete in groups:
         references = []
         for use in uses:
@@ -383,7 +385,12 @@ def pooled_string_references(data, address, groups, pools):
                 break
             references.append((use, operands, value))
         else:
-            yield load, pc_add, word, wide, complete, tuple(references)
+            resolved.append((load, pc_add, word, wide, complete, tuple(references)))
+            continue
+        incomplete_loads.add(load)
+
+    for load, pc_add, word, wide, complete, references in resolved:
+        yield load, pc_add, word, wide, complete and load not in incomplete_loads, references
 
 
 def thumb_literal_load(data, base, offset, width):
@@ -642,10 +649,13 @@ def compare(candidate, reference, address, targets, imports, rodata, got=None):
         if sole_load:
             unresolved_data.discard(word)
 
+    verified_pools = set()
+    incomplete_pools = set()
     for load, pc_add, word, wide, complete, references in pooled_strings:
         for use, operands, value in references:
             original = pooled_string_address(reference, address, load, pc_add, use)
             if original is None or original[0] != word or original[2] != operands:
+                incomplete_pools.add(word)
                 break
             _, target, _ = original
             if read_pooled_string(rodata_bytes, target - rodata_address, wide) != value:
@@ -654,8 +664,9 @@ def compare(candidate, reference, address, targets, imports, rodata, got=None):
             normalized[use:use + width] = reference[use:use + width]
         else:
             if complete:
-                unresolved_data.discard(word)
+                verified_pools.add(word)
 
+    unresolved_data.difference_update(verified_pools - incomplete_pools)
     if unresolved_data:
         unresolved["data"] = len(unresolved_data)
     for offset, (actual, expected) in enumerate(zip(normalized, reference)):
