@@ -158,6 +158,36 @@ void NotificationGroup::removeMember(LipstickNotification *member)
     emit memberCountChanged();
 }
 
+const QVariant &NotificationGroup::key() const
+{
+    return m_key;
+}
+
+bool NotificationGroup::removalChangesOrder(const QList<LipstickNotification *> &members,
+                                            int &urgency, int &priority, quint64 &timestamp) const
+{
+    int remainingUrgency = 0;
+    int remainingPriority = 0;
+    quint64 remainingTimestamp = 0;
+    bool changed = true;
+    foreach (auto *member, m_members) {
+        if (findMember(members.cbegin().i, members.cend().i, member) != members.cend().i)
+            continue;
+        remainingUrgency = qMax(member->urgency(), remainingUrgency);
+        remainingPriority = qMax(member->priority(), remainingPriority);
+        remainingTimestamp = qMax(member->internalTimestamp(), remainingTimestamp);
+        if (remainingUrgency == m_urgency && remainingPriority == m_priority
+                && remainingTimestamp == m_timestamp) {
+            changed = false;
+            break;
+        }
+    }
+    urgency = remainingUrgency;
+    priority = remainingPriority;
+    timestamp = remainingTimestamp;
+    return changed;
+}
+
 void NotificationGroup::removeMembers(const QList<LipstickNotification *> &members)
 {
     const int previousCount = m_members.size();

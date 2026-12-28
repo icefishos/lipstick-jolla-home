@@ -36,7 +36,7 @@ public:
     explicit NotificationGroup(const QVariant &key);
     ~NotificationGroup() override;
 
-    QVariant key() const { return m_key; }
+    const QVariant &key() const;
     int sequence() const { return m_sequence; }
     uint latestNotificationId() const;
     quint64 timestampMilliseconds() const { return m_timestamp; }
@@ -45,6 +45,8 @@ public:
     bool contains(LipstickNotification *member) const;
     void addMember(LipstickNotification *member);
     void removeMembers(const QList<LipstickNotification *> &members);
+    bool removalChangesOrder(const QList<LipstickNotification *> &members,
+                             int &urgency, int &priority, quint64 &timestamp) const;
     int memberCount() const;
     QList<QObject*> members() const;
     QList<uint> memberIds() const;

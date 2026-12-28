@@ -326,20 +326,39 @@ void JollaNotificationGroupModel::removeNotifications(const QList<LipstickNotifi
     std::sort(rows.begin(), rows.end());
     while (!rows.isEmpty()) {
         const int row = rows.takeLast();
-        auto *group = m_groups.at(row);
-        const auto removal = removals.constFind(row);
-        if (removal.value().size() == group->memberCount()) {
-            const QVariant key = group->key();
-            if (!key.isNull())
-                m_groupsByKey.remove(key);
-            beginRemoveRows(QModelIndex(), row, row);
+        removeGroupMembers(removals.value(row), m_groups.at(row), row);
+    }
+}
+
+[[gnu::noinline]]
+void JollaNotificationGroupModel::removeGroupMembers(const QList<LipstickNotification *> &members,
+                                                     NotificationGroup *group, int row)
+{
+    if (group->memberCount() == members.size()) {
+        beginRemoveRows({}, row, row);
+        const QVariant &key = group->key();
+        if (!key.isNull())
+            m_groupsByKey.remove(key);
+        m_groups.removeAt(row);
+        endRemoveRows();
+        delete group;
+        return;
+    }
+
+    int urgency;
+    int priority;
+    quint64 timestamp;
+    if (group->removalChangesOrder(members, urgency, priority, timestamp)) {
+        const int destination = findInsertionRow(m_groups, priority, timestamp,
+                                                 group->latestNotificationId(),
+                                                 std::numeric_limits<int>::max());
+        if (destination > row + 1 && beginMoveRows({}, row, row, {}, destination)) {
+            m_groups.insert(destination, group);
             m_groups.removeAt(row);
-            endRemoveRows();
-            delete group;
-        } else {
-            group->removeMembers(removal.value());
+            endMoveRows();
         }
     }
+    group->removeMembers(members);
 }
 
 void JollaNotificationGroupModel::sourceRowsAboutToBeMoved(const QModelIndex &, int, int, const QModelIndex &, int)
