@@ -6,6 +6,7 @@
 #include <QMimeDatabase>
 #include <QPointer>
 #include <QUrl>
+#include <QVector>
 
 #include <memory>
 
@@ -51,7 +52,6 @@ private:
     QList<LauncherItem *> itemsForMimeType(const QString &mimeType) const;
     QList<LauncherItem *> itemsForUrl(const QUrl &url) const;
     void openUrl(const QUrl &url);
-    void showWindow();
     void launchersResolved(const QList<AppSupportLauncherItem> &launchers);
     void hasLaunchersResolved(uint requestId, bool hasLaunchers);
     void checkMimeSupported(uint requestId, const QString &mimeType);
@@ -64,7 +64,9 @@ private:
 
     static void launch(const Item &item, const QStringList &arguments);
 
-    QList<Item *> m_items;
+    void showWindow(const QUrl &url, const QList<Item *> &handlers);
+
+    QVector<Item *> m_items;
     QUrl m_url;
     QUrl m_pendingUrl;
     QString m_pendingType;

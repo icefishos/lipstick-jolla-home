@@ -1,4 +1,5 @@
 #include "openfileagent.h"
+#include <utility>
 
 #include <QDebug>
 #include <QFileInfo>
@@ -245,19 +246,41 @@ void OpenFileAgent::launchersResolved(const QList<AppSupportLauncherItem> &launc
     } else if (handlers.size() == 1) {
         launch(*handlers.constFirst(), QStringList{m_pendingUrl.toString()});
     } else {
-        beginResetModel();
-        m_items.swap(handlers);
-        m_url = m_pendingUrl;
-        endResetModel();
-        emit urlChanged();
-        emit countChanged();
-        showWindow();
+        showWindow(m_pendingUrl, handlers);
     }
     m_pendingUrl.clear();
+    m_pendingType.clear();
 }
 
-void OpenFileAgent::showWindow()
+[[gnu::noinline]]
+void OpenFileAgent::showWindow(const QUrl &url, const QList<Item *> &handlers)
 {
+    const int oldCount = m_items.count();
+    if (oldCount) {
+        beginRemoveRows({}, 0, oldCount - 1);
+        for (auto *item : std::as_const(m_items))
+            delete item;
+        m_items.clear();
+        endRemoveRows();
+    }
+
+    beginInsertRows({}, 0, handlers.count() - 1);
+    for (const auto *handler : handlers) {
+        auto item = std::unique_ptr<Item>(new Item{handler->native, {}});
+        if (handler->android)
+            item->android = std::make_unique<AppSupportLauncherItem>(*handler->android);
+        m_items.append(item.get());
+        item.release();
+    }
+    endInsertRows();
+
+    if (m_url != url) {
+        m_url = url;
+        emit urlChanged();
+    }
+    if (oldCount != handlers.count())
+        emit countChanged();
+
     if (!m_window) {
         m_window = new HomeWindow;
         m_window->setGeometry(QRect(QPoint(0, 0), QGuiApplication::primaryScreen()->size()));
@@ -273,8 +296,8 @@ void OpenFileAgent::showWindow()
         }
         connect(m_window->rootObject(), SIGNAL(hidden()), this, SLOT(closeWindow()));
     }
+    m_window->showFullScreen();
     m_window->rootObject()->setProperty("shouldBeVisible", true);
-    m_window->show();
 }
 
 void OpenFileAgent::closeWindow()
@@ -283,13 +306,12 @@ void OpenFileAgent::closeWindow()
         return;
 
     m_window->hide();
-    delete m_window;
+    auto *window = m_window;
     m_window = nullptr;
-    beginResetModel();
-    qDeleteAll(m_items);
+    delete window;
+    for (auto *item : std::as_const(m_items))
+        delete item;
     m_items.clear();
-    endResetModel();
-    emit countChanged();
 }
 
 void OpenFileAgent::open(int index)
