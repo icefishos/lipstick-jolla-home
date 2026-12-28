@@ -303,7 +303,7 @@ matches. Rows count symbol aliases and candidate objects separately. Unwind
 and dynamic symbols supply additional entry addresses from the stripped ELF,
 and the inventory may miss entries that lack both.
 
-The current object report has 1366 verified matches, 68 masked matches,
+The current object report has 1383 verified matches, 51 masked matches,
 270 differences, and 117 known entries without a map. OfonoErrorNotification now
 matches at all fourteen mapped rows with unresolved data fields masked.
 Both constructor variants verify, including their configuration key and
@@ -315,8 +315,8 @@ isRecentInstall from the marker age once it exists.
 
 The comparator resolves the 17-byte QQmlListProperty prefix in the SDK
 generated QML registration helpers before normalizing its address offset.
-All seventeen mapped registration helpers match with other data relocations
-still unchecked. The candidate uses out-of-line wrappers for these helpers
+All seventeen mapped registration helpers now verify, including the
+relocation for the shared prefix. The candidate uses out-of-line wrappers for these helpers
 to preserve the call boundaries in the shipped executable.
 
 Use `tools/compare-home.py --linked build/home/full/lipstick` with the same
@@ -328,7 +328,7 @@ relocations still count as masked. The regular build selects the matching
 storage listener definitions for the three map helpers that also appear in
 moc output.
 
-The linked report has 1364 verified rows, 66 masked rows, 207
+The linked report has 1381 verified rows, 49 masked rows, 207
 differences, and 117 known entries without a map. All mapped entries have
 linked candidates. Exported Qt helpers are mapped from the reference symbol
 table, with separate addresses recorded for verified local clones.

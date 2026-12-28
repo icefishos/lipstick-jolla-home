@@ -238,7 +238,13 @@ def qml_prefix_address(data, start, address):
 
 
 def qml_prefix_references(data, start, end, markers, pools):
-    for pos, width in thumb_instructions(data, start, end, markers):
+    instructions = list(thumb_instructions(data, start, end, markers))
+    loads = Counter()
+    for pos, width in instructions:
+        load = thumb_literal_load(data, 0, pos, width)
+        if load is not None:
+            loads[load[1]] += 1
+    for pos, width in instructions:
         if width != 4:
             continue
         location = qml_prefix_address(data, pos, pos)
@@ -252,7 +258,7 @@ def qml_prefix_references(data, start, end, markers, pools):
         offset = displacement + base - literal
         prefix = b"QQmlListProperty<"
         if offset >= 0 and pool[offset:offset + len(prefix)] == prefix:
-            yield pos - start, immediate, prefix
+            yield pos - start, immediate, prefix, loads[literal] == 1
 
 
 def string_references(data, start, end, markers, relocations, pools):
@@ -607,7 +613,7 @@ def compare(candidate, reference, address, targets, imports, rodata, got=None):
             return "data-target-diff", f"string bytes differ at +0x{offset:x}"
         normalized[offset + 6:offset + 8] = reference[offset + 6:offset + 8]
 
-    for offset, immediate, prefix in prefixes:
+    for offset, immediate, prefix, sole_load in prefixes:
         location = qml_prefix_address(reference, offset, address + offset)
         if location is None:
             continue
@@ -622,6 +628,8 @@ def compare(candidate, reference, address, targets, imports, rodata, got=None):
         if start < 0 or rodata_bytes[start:start + len(prefix)] != prefix:
             return "data-target-diff", f"QML list type prefix differs at +0x{offset:x}"
         normalized[offset + immediate] = reference[offset + immediate]
+        if sole_load:
+            unresolved_data.discard(word)
 
     for load, pc_add, word, wide, complete, references in pooled_strings:
         for use, operands, value in references:
