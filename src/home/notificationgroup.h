@@ -122,6 +122,7 @@ private:
     bool anyMemberRemovable() const;
     void removeMember(LipstickNotification *member);
     uint maximumMemberId() const;
+    friend class JollaNotificationGroupModel;
     void updateProperties();
 
     QVariant m_key;

@@ -362,15 +362,70 @@ void JollaNotificationGroupModel::removeGroupMembers(const QList<LipstickNotific
     group->removeMembers(members);
 }
 
-void JollaNotificationGroupModel::sourceRowsAboutToBeMoved(const QModelIndex &, int, int, const QModelIndex &, int)
+[[gnu::noinline, gnu::optimize("no-inline-functions")]]
+void JollaNotificationGroupModel::removeGroupMember(LipstickNotification *notification,
+                                                    NotificationGroup *group, int row)
 {
-    QMetaObject::invokeMethod(this, "sourceDataChanged", Qt::QueuedConnection,
-                              Q_ARG(QModelIndex, QModelIndex()), Q_ARG(QModelIndex, QModelIndex()));
+    QList<LipstickNotification *> members;
+    members.append(notification);
+    removeGroupMembers(members, group, row);
 }
 
-void JollaNotificationGroupModel::sourceDataChanged(const QModelIndex &, const QModelIndex &)
+[[gnu::noinline]]
+void JollaNotificationGroupModel::updateNotification(LipstickNotification *notification,
+                                                     NotificationGroup *group, int row)
 {
-    synchronizeGroups();
+    const auto replacement = findGroup(notification);
+    if (replacement.first != group) {
+        removeGroupMember(notification, group, row);
+        insertNotification(notification, replacement.first, replacement.second);
+        return;
+    }
+
+    group->updateProperties();
+    const int destination = insertionRow(group, std::numeric_limits<int>::max());
+    if (destination < row) {
+        beginMoveRows({}, row, row, {}, destination);
+        m_groups.removeAt(row);
+        m_groups.insert(destination, group);
+        endMoveRows();
+    } else if (destination > row + 1) {
+        beginMoveRows({}, row, row, {}, destination);
+        m_groups.insert(destination, group);
+        m_groups.removeAt(row);
+        endMoveRows();
+    }
+}
+
+[[gnu::noinline]]
+void JollaNotificationGroupModel::updateNotification(LipstickNotification *notification)
+{
+    for (auto it = m_groups.begin(); it != m_groups.end(); ++it) {
+        auto *group = *it;
+        if (group->contains(notification)) {
+            updateNotification(notification, group, int(it - m_groups.begin()));
+            return;
+        }
+    }
+}
+
+void JollaNotificationGroupModel::sourceRowsAboutToBeMoved(const QModelIndex &, int start, int end,
+                                                         const QModelIndex &, int)
+{
+    const int previousCount = itemCount();
+    for (int row = start; row <= end; ++row)
+        updateNotification(notificationAt(row));
+    if (previousCount != itemCount())
+        emit itemCountChanged();
+}
+
+void JollaNotificationGroupModel::sourceDataChanged(const QModelIndex &topLeft, const QModelIndex &bottomRight)
+{
+    const int previousCount = itemCount();
+    for (int row = topLeft.row(); row <= bottomRight.row(); ++row)
+        updateNotification(notificationAt(row));
+    if (previousCount != itemCount())
+        emit itemCountChanged();
 }
 
 void JollaNotificationGroupModel::sourceAboutToBeReset()

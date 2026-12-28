@@ -62,6 +62,9 @@ private:
     void removeNotifications(const QList<LipstickNotification *> &notifications);
     void removeGroupMembers(const QList<LipstickNotification *> &members,
                             NotificationGroup *group, int row);
+    void removeGroupMember(LipstickNotification *notification, NotificationGroup *group, int row);
+    void updateNotification(LipstickNotification *notification);
+    void updateNotification(LipstickNotification *notification, NotificationGroup *group, int row);
     void connectSource();
     void clearGroups();
     void synchronizeGroups();
