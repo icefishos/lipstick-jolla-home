@@ -390,13 +390,14 @@ void JollaNotificationGroupModel::updateNotification(LipstickNotification *notif
         beginMoveRows({}, row, row, {}, destination);
         m_groups.removeAt(row);
         m_groups.insert(destination, group);
-        endMoveRows();
     } else if (destination > row + 1) {
         beginMoveRows({}, row, row, {}, destination);
         m_groups.insert(destination, group);
         m_groups.removeAt(row);
-        endMoveRows();
+    } else {
+        return;
     }
+    endMoveRows();
 }
 
 [[gnu::noinline]]
