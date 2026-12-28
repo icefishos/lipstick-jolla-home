@@ -34,6 +34,11 @@ for name; do
         compare "$out/$name.o" "$name"
     fi
 
+    if [ "$name" = voicecallagent ]; then
+        compile "$PWD/src/home/voicecallinterface.cpp" "$out/voicecallinterface.o"
+        compare "$out/voicecallinterface.o" "$name"
+    fi
+
     if [ "$name" = launchermatching ]; then
         continue
     fi
