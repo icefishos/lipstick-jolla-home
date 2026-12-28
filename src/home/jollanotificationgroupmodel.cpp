@@ -161,8 +161,6 @@ void JollaNotificationGroupModel::setGroupProperty(const QString &property)
 
 void JollaNotificationGroupModel::connectSource()
 {
-    if (m_connected)
-        return;
     connect(m_source, SIGNAL(rowsInserted(QModelIndex,int,int)),
             this, SLOT(sourceRowsInserted(QModelIndex,int,int)));
     connect(m_source, SIGNAL(rowsAboutToBeRemoved(QModelIndex,int,int)),
