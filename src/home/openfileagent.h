@@ -50,7 +50,6 @@ private slots:
 private:
     LauncherModel *launcherModel() const;
     QList<LauncherItem *> itemsForMimeType(const QString &mimeType) const;
-    QList<LauncherItem *> itemsForUrl(const QUrl &url) const;
     void openUrl(const QUrl &url);
     void launchersResolved(const QList<AppSupportLauncherItem> &launchers);
     void hasLaunchersResolved(uint requestId, bool hasLaunchers);

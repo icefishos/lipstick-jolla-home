@@ -139,22 +139,6 @@ QList<LauncherItem *> OpenFileAgent::itemsForMimeType(const QString &mimeType) c
     return {};
 }
 
-QList<LauncherItem *> OpenFileAgent::itemsForUrl(const QUrl &url) const
-{
-    if (url.isLocalFile()) {
-        const QString path = url.toLocalFile();
-        return itemsForMimeType(m_mimeDatabase.mimeTypeForFile(path).name());
-    }
-
-    const QString scheme = url.scheme();
-    if (scheme == "http" || scheme == "https") {
-        const auto hostHandlers = itemsForMimeType("x-url-handler/" + url.host());
-        if (!hostHandlers.isEmpty())
-            return hostHandlers;
-    }
-    return itemsForMimeType("x-scheme-handler/" + scheme);
-}
-
 void OpenFileAgent::checkMimeSupported(uint requestId, const QString &mimeType)
 {
     if (mimeType.isEmpty()) {
@@ -173,13 +157,33 @@ void OpenFileAgent::checkMimeSupported(uint requestId, const QString &mimeType)
 
 void OpenFileAgent::checkUrlSupported(uint requestId, const QUrl &url)
 {
-    if (!itemsForUrl(url).isEmpty()) {
-        hasLaunchersResolved(requestId, true);
-    } else {
-        const QString mimeType = url.isLocalFile()
-                ? m_mimeDatabase.mimeTypeForFile(url.toLocalFile()).name() : QString();
-        m_appSupport.hasLaunchers(url.toString(QUrl::FullyEncoded), mimeType, requestId);
+    const bool local = url.isLocalFile();
+    if (!local && url.scheme().isEmpty()) {
+        LipstickCompositor::instance()->respondSupportCheck(requestId, false);
+        return;
     }
+
+    const QString mimeType = local
+            ? m_mimeDatabase.mimeTypeForFile(url.toLocalFile(), QMimeDatabase::MatchExtension).name()
+            : QLatin1String("x-scheme-handler/") + url.scheme();
+
+    bool supported = false;
+    auto *model = qvariant_cast<LauncherModel *>(LipstickCompositor::instance()->property("launcherModel"));
+    if (model) {
+        const QString scheme = url.scheme();
+        if (scheme == QLatin1String("http") || scheme == QLatin1String("https"))
+            supported = !model->itemsForMimeType(QLatin1String("x-url-handler/") + url.host()).isEmpty();
+    }
+
+    if (!supported) {
+        model = qvariant_cast<LauncherModel *>(LipstickCompositor::instance()->property("launcherModel"));
+        supported = model && !model->itemsForMimeType(mimeType).isEmpty();
+    }
+
+    if (supported)
+        LipstickCompositor::instance()->respondSupportCheck(requestId, true);
+    else
+        m_appSupport.hasLaunchers(url.toString(QUrl::FullyEncoded), local ? mimeType : QString(), requestId);
 }
 
 void OpenFileAgent::hasLaunchersResolved(uint requestId, bool hasLaunchers)
