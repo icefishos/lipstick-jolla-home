@@ -133,10 +133,10 @@ int main(int argc, char **argv)
     qmlRegisterType<QAbstractListModel>();
     qmlRegisterType<NotificationGroup>();
     qmlRegisterType<CoverActionModel>("com.jolla.coveractions", 0, 1, "CoverActionModel");
-    qmlRegisterUncreatableType<SwitcherModel>(lipstickModule, 0, 1, "SwitcherModel", QString());
+    qmlRegisterType<SwitcherModel>(lipstickModule, 0, 1, "SwitcherModel");
     qmlRegisterType<JollaNotificationGroupModel>(lipstickModule, 0, 1, "JollaNotificationGroupModel");
     qmlRegisterType<JollaNotificationListModel>(lipstickModule, 0, 1, "JollaNotificationListModel");
-    qmlRegisterUncreatableType<MruSortedModel>(lipstickModule, 0, 1, "MruSortedModel", QString());
+    qmlRegisterType<MruSortedModel>(lipstickModule, 0, 1, "MruSortedModel");
     registerHomeType<MultiPointTouchDrag>(lipstickModule, 0, 0, "MultiPointTouchDrag");
     registerHomeType<LocationStatus>(lipstickModule, 0, 1, "LocationStatus");
     registerHomeType<PersistentSwitcherModel>(lipstickModule, 0, 1, "PersistentSwitcherModel");
