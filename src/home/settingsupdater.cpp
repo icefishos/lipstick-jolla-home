@@ -19,8 +19,6 @@ SettingsUpdater::SettingsUpdater(QObject *parent)
     updateTopMenuShortcuts();
 }
 
-SettingsUpdater::~SettingsUpdater() = default;
-
 void SettingsUpdater::updateTopMenuShortcuts()
 {
     MDConfGroup settings;

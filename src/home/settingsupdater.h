@@ -8,10 +8,12 @@ class SettingsUpdater : public QObject
 
 public:
     explicit SettingsUpdater(QObject *parent = nullptr);
-    ~SettingsUpdater() override;
+    ~SettingsUpdater() override = default;
 
 private:
     void updateTopMenuShortcuts();
 
+    // The ARM reference places the blocker four bytes past the QObject base.
+    quint32 m_reserved;
     SettingsBlocker m_blocker;
 };
