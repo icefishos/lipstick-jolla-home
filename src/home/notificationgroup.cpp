@@ -74,6 +74,7 @@ void NotificationGroup::addMembers(const QList<LipstickNotification *> &members)
 {
     m_members.reserve(members.size());
     foreach (auto *member, members) {
+        connect(member, &QObject::destroyed, this, &NotificationGroup::memberDestroyed);
         if (m_members.isEmpty()) {
             m_members.append(member);
         } else {
@@ -84,7 +85,6 @@ void NotificationGroup::addMembers(const QList<LipstickNotification *> &members)
                 m_members.append(member);
         }
         m_latestNotificationId = qMax(m_latestNotificationId, member->id());
-        connect(member, &QObject::destroyed, this, &NotificationGroup::memberDestroyed);
     }
     updateProperties();
     emit membersChanged();
