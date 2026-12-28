@@ -6,3 +6,5 @@ _ZGVZN9QtPrivate19ValueTypeIsMetaTypeI5QListI7AppInfoELb1EE17registerConverterEi
 _ZZN9QtPrivate19ValueTypeIsMetaTypeI5QListI7AppInfoELb1EE17registerConverterEiE1f 0x915d8 0x8
 # The converter registers its destructor with this DSO handle.
 __dso_handle 0x915cc 0x4
+# The QVariant conversion helpers share this associative iterable cache.
+_ZZN11QMetaTypeIdIN17QtMetaTypePrivate24QAssociativeIterableImplEE14qt_metatype_idEvE11metatype_id 0x91690 0x4

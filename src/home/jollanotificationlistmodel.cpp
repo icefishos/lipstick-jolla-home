@@ -92,7 +92,7 @@ void JollaNotificationListModel::setFilters(const QVariantList &filters)
 {
     QList<Filter> parsed;
     for (const QVariant &entry : filters) {
-        const QVariantMap map = entry.toMap();
+        const QVariantMap map = qvariant_cast<QVariantMap>(entry);
         const QString property = map.value(QStringLiteral("property")).toString();
         const QString comparator = map.value(QStringLiteral("comparator")).toString();
         const QVariant value = map.value(QStringLiteral("value"));
