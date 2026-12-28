@@ -18,13 +18,16 @@
 
 namespace {
 
-void showOpenError(const QString &summary)
+[[gnu::noinline]]
+void showOpenError(const QString &message)
 {
-    auto *manager = NotificationManager::instance(true);
+    auto *manager = NotificationManager::instance(false);
+    if (!manager)
+        return;
     QVariantHash hints;
     hints.insert(LipstickNotification::HINT_TRANSIENT, true);
-    manager->Notify(manager->systemApplicationName(), 0, QString(), summary,
-                    QString(), QStringList(), hints, 0);
+    manager->Notify(manager->systemApplicationName(), 0, QString(), QString(),
+                    message, QStringList(), hints, 0);
 }
 
 }
@@ -204,18 +207,17 @@ void OpenFileAgent::openUrl(const QUrl &url)
         return;
     }
 
-    auto *model = launcherModel();
+    auto *model = qvariant_cast<LauncherModel *>(LipstickCompositor::instance()->property("launcherModel"));
     if (!model)
         return;
 
     const QString mimeType = local ? m_mimeDatabase.mimeTypeForUrl(url).name()
                                   : QLatin1String("x-scheme-handler/") + url.scheme();
     if (mimeType == QLatin1String("application/x-desktop")) {
-        if (auto *item = model->itemInModel(file.absoluteFilePath()))
+        if (auto *item = model->itemInModel(file.absoluteFilePath())) {
             launch(Item{item, {}}, QStringList());
-        else
-            showOpenError(qtTrId("lipstick-jolla-home-la-file_type_not_supported"));
-        return;
+            return;
+        }
     }
 
     m_pendingUrl = url;
