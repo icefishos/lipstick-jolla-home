@@ -302,15 +302,10 @@ void OpenFileAgent::showWindow(const QUrl &url, const QList<Item *> &handlers)
 
 void OpenFileAgent::closeWindow()
 {
-    if (!m_window)
-        return;
-
     m_window->hide();
-    auto *window = m_window;
-    m_window = nullptr;
-    delete window;
-    for (auto *item : std::as_const(m_items))
-        delete item;
+    if (m_window)
+        delete std::exchange(m_window, nullptr);
+    qDeleteAll(m_items);
     m_items.clear();
 }
 
