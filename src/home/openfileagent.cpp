@@ -85,9 +85,9 @@ QVariant OpenFileAgent::data(const QModelIndex &index, int role) const
             return item.native->iconId();
     } else if (item.android) {
         if (role == 0)
-            return item.android->title;
+            return item.android->displayTitle();
         if (role == 1)
-            return item.android->icon;
+            return item.android->iconSource();
     }
     return {};
 }
@@ -296,14 +296,7 @@ void OpenFileAgent::launch(const Item &item, const QStringList &arguments)
                 Q_ARG(QVariant, QVariant::fromValue(item.native.data())),
                 Q_ARG(QVariant, QVariant(arguments)));
     } else if (item.android) {
-        const auto &launcher = *item.android;
-        const QVariantList parameters{
-            "android.intent.action.VIEW", arguments.value(0), launcher.mimeType,
-            launcher.packageName, launcher.activityName, QString(),
-            QVariantMap()
-        };
-        const MRemoteAction action("com.jolla.apkd", "/com/jolla/apkd", "com.jolla.apkd",
-                                   "launchIntent", parameters, nullptr);
+        const auto action = item.android->launchAction(arguments);
         QMetaObject::invokeMethod(LipstickCompositor::instance(), "invokeRemoteAction",
                 Q_ARG(QVariant, QVariant(action.toString())), Q_ARG(QVariant, QVariant(true)));
     }

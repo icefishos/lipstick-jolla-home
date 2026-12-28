@@ -4,6 +4,7 @@
 #include <QObject>
 #include <QString>
 
+class MRemoteAction;
 class QDBusPendingCallWatcher;
 
 struct AppSupportLauncherItem
@@ -11,6 +12,10 @@ struct AppSupportLauncherItem
     AppSupportLauncherItem() = default;
     AppSupportLauncherItem(const QString &packageName, const QString &activityName,
                            const QString &title, const QString &icon, const QString &mimeType);
+
+    QString displayTitle() const;
+    QString iconSource() const;
+    MRemoteAction launchAction(const QStringList &arguments) const;
 
     QString packageName;
     QString activityName;
