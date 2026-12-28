@@ -77,15 +77,10 @@ __attribute__((always_inline)) inline QDBusMessage queryIntent(const QString &ur
     return message;
 }
 
-QList<AppInfo> launcherReply(const QDBusPendingCall &call)
+__attribute__((always_inline)) inline void logLauncherError(const QDBusReply<QList<AppInfo>> &reply)
 {
-    const QDBusReply<QList<AppInfo>> reply(call);
-    if (!reply.isValid()) {
-        const auto error = reply.error();
-        if (!isTransientError(error))
-            qWarning() << "Invalid launcher response" << error.name() << error.message();
-    }
-    return reply.value();
+    if (!reply.isValid() && !isTransientError(reply.error()))
+        qWarning() << "Invalid launcher response" << reply.error().name() << reply.error().message();
 }
 
 }
@@ -105,14 +100,18 @@ void AppSupportDBusClient::resolveLaunchers(const QString &url, const QString &m
     m_mimeType = mimeType;
     connect(m_resolveCall, &QDBusPendingCallWatcher::finished, this,
             [this](QDBusPendingCallWatcher *watcher) {
-        const auto result = launcherReply(*watcher);
+        const QDBusReply<QList<AppInfo>> reply(*watcher);
+        logLauncherError(reply);
         QList<AppSupportLauncherItem> launchers;
-        for (const AppInfo &info : result) {
-            launchers.append({info.packageName, info.activityName, info.title,
-                              info.icon, m_mimeType});
+        if (reply.isValid()) {
+            const auto result = reply.value();
+            for (const AppInfo &info : result) {
+                launchers.append({info.packageName, info.activityName, info.title,
+                                  info.icon, m_mimeType});
+            }
         }
-        m_resolveCall = nullptr;
         watcher->deleteLater();
+        m_resolveCall = nullptr;
         emit launchersResolved(launchers);
     });
 }
@@ -123,7 +122,9 @@ void AppSupportDBusClient::hasLaunchers(const QString &url, const QString &mimeT
             QDBusConnection::sessionBus().asyncCall(queryIntent(url, mimeType)), this);
     connect(watcher, &QDBusPendingCallWatcher::finished, this,
             [this, requestId](QDBusPendingCallWatcher *call) {
-        const bool available = !launcherReply(*call).isEmpty();
+        const QDBusReply<QList<AppInfo>> reply(*call);
+        logLauncherError(reply);
+        const bool available = reply.isValid() && !reply.value().isEmpty();
         call->deleteLater();
         emit hasLaunchersResolved(requestId, available);
     });

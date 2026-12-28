@@ -229,7 +229,9 @@ support checks. The AppInfo registration helper is emitted out of line,
 as in the shipped executable. The list marshaller, metatype registration
 and converter verify, including their string literals and metatype cache
 references. The transient
-D-Bus error filter verifies, including the startup error text. AppSupportDBusClient queries com.jolla.apkd, emits resolved
+D-Bus error filter verifies, including the startup error text. Each query
+callback now handles its reply locally and reports an empty result on
+failure. The availability callback is 624 bytes against 612 in the reference. AppSupportDBusClient queries com.jolla.apkd, emits resolved
 launchers and support results, and supplies Android entries for the chooser.
 Android selection constructs the launchIntent remote action. Both Android
 intent paths use the reference variant dictionary type on the D-Bus wire. An isolated ARM
@@ -292,7 +294,7 @@ and dynamic symbols supply additional entry addresses from the stripped ELF,
 and the inventory may miss entries that lack both.
 
 The current object report has 930 verified matches, 244 masked matches,
-278 differences, three missing candidates, and 186 known entries without a map. OfonoErrorNotification now
+279 differences, three missing candidates, and 185 known entries without a map. OfonoErrorNotification now
 matches at all fourteen mapped rows with unresolved data fields masked.
 Both constructor variants verify, including their configuration key and
 Qt callback pointers. Startup now resides in the main translation unit, and the two notification
@@ -316,8 +318,8 @@ relocations still count as masked. The regular build selects the matching
 storage listener definitions for the three map helpers that also appear in
 moc output.
 
-The linked report has 928 verified rows, 240 masked rows, 217
-differences, three missing linked candidates, and 186 known entries without a map. Exported Qt helpers are mapped from the reference symbol
+The linked report has 928 verified rows, 240 masked rows, 218
+differences, three missing linked candidates, and 185 known entries without a map. Exported Qt helpers are mapped from the reference symbol
 table, with separate addresses recorded for verified local clones.
 
 The comparator also verifies PC-relative references to the GOT base and
