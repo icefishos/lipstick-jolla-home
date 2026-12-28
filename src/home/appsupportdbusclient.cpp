@@ -6,7 +6,6 @@
 #include <QDBusPendingCallWatcher>
 #include <QDBusReply>
 #include <QDebug>
-#include <QMap>
 
 namespace {
 
@@ -69,12 +68,12 @@ const QDBusArgument &operator>>(const QDBusArgument &argument, AppInfo &info)
 
 namespace {
 
-QDBusMessage queryIntent(const QString &url, const QString &mimeType)
+__attribute__((always_inline)) inline QDBusMessage queryIntent(const QString &url, const QString &mimeType)
 {
     auto message = QDBusMessage::createMethodCall("com.jolla.apkd", "/com/jolla/apkd",
                                                   "com.jolla.apkd", "queryIntent");
-    message.setArguments({"android.intent.action.VIEW", url, mimeType, QString(), QString(),
-                          QString(), QVariant::fromValue(QMap<QString, QString>())});
+    message.setArguments(QVariantList() << "android.intent.action.VIEW" << url << mimeType
+                         << QString() << QString() << QString() << QVariantMap());
     return message;
 }
 
@@ -96,7 +95,6 @@ AppSupportDBusClient::AppSupportDBusClient(QObject *parent)
 {
     qDBusRegisterMetaType<AppInfo>();
     qDBusRegisterMetaType<QList<AppInfo>>();
-    qDBusRegisterMetaType<QMap<QString, QString>>();
 }
 
 void AppSupportDBusClient::resolveLaunchers(const QString &url, const QString &mimeType)

@@ -300,7 +300,7 @@ void OpenFileAgent::launch(const Item &item, const QStringList &arguments)
         const QVariantList parameters{
             "android.intent.action.VIEW", arguments.value(0), launcher.mimeType,
             launcher.packageName, launcher.activityName, QString(),
-            QVariant::fromValue(QMap<QString, QString>())
+            QVariantMap()
         };
         const MRemoteAction action("com.jolla.apkd", "/com/jolla/apkd", "com.jolla.apkd",
                                    "launchIntent", parameters, nullptr);
