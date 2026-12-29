@@ -242,6 +242,18 @@ void NotificationGroup::removeMembers(const QList<LipstickNotification *> &membe
     }
 }
 
+void NotificationGroup::clearMembers()
+{
+    Q_FOREACH (auto *member, m_members)
+        disconnect(member, &QObject::destroyed, this, &NotificationGroup::memberDestroyed);
+
+    m_members.clear();
+    m_latestNotificationId = 0;
+    emit membersChanged();
+    emit memberIdsChanged();
+    emit memberCountChanged();
+}
+
 void NotificationGroup::memberDestroyed(QObject *member)
 {
     auto *notification = static_cast<LipstickNotification *>(member);

@@ -47,6 +47,7 @@ public:
     bool contains(LipstickNotification *member) const;
     void addMember(LipstickNotification *member);
     void removeMembers(const QList<LipstickNotification *> &members);
+    void clearMembers();
     bool additionChangesOrder(const QList<LipstickNotification *> &members,
                               int &urgency, int &priority, quint64 &timestamp) const;
     bool removalChangesOrder(const QList<LipstickNotification *> &members,
