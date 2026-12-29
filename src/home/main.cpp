@@ -62,6 +62,8 @@
 #include <qqml.h>
 #include <sys/stat.h>
 
+QML_DECLARE_TYPE(MruSortedModel)
+
 namespace {
 
 constexpr char lipstickModule[] = "com.jolla.lipstick";
