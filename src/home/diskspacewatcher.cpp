@@ -20,7 +20,7 @@ Q_DECLARE_LOGGING_CATEGORY(lipstickLog)
 
 namespace {
 
-QStringList watchedPaths{QStringLiteral("/"), QStringLiteral("/home")};
+QList<QString> watchedPaths{QStringLiteral("/"), QStringLiteral("/home")};
 const char notificationCategory[] = "x-jolla.lipstick.diskspace";
 
 }
@@ -144,14 +144,19 @@ void DiskSpaceWatcher::checkQuota(const QString &path)
     }
 }
 
-void DiskSpaceWatcher::initializeQuota()
+[[gnu::always_inline]] inline void DiskSpaceWatcher::initializeQuota()
 {
     for (const QString &path : watchedPaths) {
         checkQuota(path);
         const QStorageInfo storage(path);
         struct stat status {};
+        QVariant deviceNumbers;
         if (stat(storage.device().data(), &status) >= 0) {
-            m_devices.insert(qMakePair(quint32(major(status.st_rdev)), quint32(minor(status.st_rdev))), path);
+            deviceNumbers = QVariant::fromValue(qMakePair(quint32(major(status.st_rdev)),
+                                                          quint32(minor(status.st_rdev))));
+        }
+        if (deviceNumbers.isValid()) {
+            m_devices[deviceNumbers.value<QPair<quint32, quint32>>()] = path;
         } else {
             qCWarning(lipstickLog) << "Could not get dev numbers for" << path << "Can not react to quota changes!";
         }
