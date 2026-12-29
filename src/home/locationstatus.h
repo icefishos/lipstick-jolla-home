@@ -22,7 +22,7 @@ public:
     Q_ENUM(State)
 
     explicit LocationStatus(QObject *parent = nullptr);
-    ~LocationStatus() override;
+    ~LocationStatus() override = default;
 
     bool enabled() const;
     bool connected() const;

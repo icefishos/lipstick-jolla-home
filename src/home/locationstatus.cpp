@@ -43,10 +43,6 @@ LocationStatus::LocationStatus(QObject *parent)
                 QStringLiteral("StatusChanged"), this, SLOT(positionProviderStatusChanged(qint32)));
 }
 
-LocationStatus::~LocationStatus()
-{
-}
-
 bool LocationStatus::enabled() const
 {
     return m_state != Off;

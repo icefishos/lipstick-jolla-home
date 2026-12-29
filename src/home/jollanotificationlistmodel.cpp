@@ -26,8 +26,6 @@ JollaNotificationListModel::JollaNotificationListModel(QObject *parent)
 {
 }
 
-JollaNotificationListModel::~JollaNotificationListModel() = default;
-
 int JollaNotificationListModel::indexFor(LipstickNotification *notification)
 {
     for (int i = 0; i < itemCount(); ++i) {

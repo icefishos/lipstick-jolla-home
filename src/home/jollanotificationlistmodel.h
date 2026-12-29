@@ -14,7 +14,7 @@ class JollaNotificationListModel : public NotificationListModel
 
 public:
     explicit JollaNotificationListModel(QObject *parent = nullptr);
-    ~JollaNotificationListModel() override;
+    ~JollaNotificationListModel() override = default;
 
     QList<uint> filterIds() const;
     void setFilterIds(const QList<uint> &ids);
