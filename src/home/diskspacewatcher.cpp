@@ -52,7 +52,10 @@ DiskSpaceWatcher::DiskSpaceWatcher(QObject *parent)
     QTimer::singleShot(0, this, [this] { initializeQuota(); });
 }
 
-DiskSpaceWatcher::~DiskSpaceWatcher() = default;
+DiskSpaceWatcher::~DiskSpaceWatcher()
+{
+    m_notifications = nullptr;
+}
 
 void DiskSpaceWatcher::notificationClosed(uint id, uint)
 {
