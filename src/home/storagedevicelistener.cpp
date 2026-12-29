@@ -10,7 +10,7 @@
 #include <QLoggingCategory>
 #include <dbus.h>
 
-Q_LOGGING_CATEGORY(memoryCardLog, "org.sailfishos.lipstick.memorycard", QtWarningMsg)
+Q_DECLARE_LOGGING_CATEGORY(memoryCardLog)
 
 namespace {
 

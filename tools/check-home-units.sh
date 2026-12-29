@@ -40,6 +40,11 @@ for name; do
         compare "$out/voicecallinterface.o" "$name"
     fi
 
+    if [ "$name" = storagedevicelistener ]; then
+        compile "$PWD/src/home/storagecardlogging.cpp" "$out/storagecardlogging.o"
+        compare "$out/storagecardlogging.o" storagecardlogging
+    fi
+
     if [ "$name" = launchermatching ]; then
         continue
     fi

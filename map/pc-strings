@@ -265,3 +265,18 @@ _ZNK26JollaNotificationListModel7filtersEv ascii! 0x3e 0x42 0x44
 _ZNK26JollaNotificationListModel7filtersEv ascii! 0x48 0x4c 0x4e
 _ZNK26JollaNotificationListModel7filtersEv ascii! 0x52 0x56 0x58
 _GLOBAL__sub_I_diskspacewatcher.cpp qstring! 0x2 0xa 0xe 0x12
+_GLOBAL__sub_I_storagedevicelistener.cpp qstring! 0x4 0xc 0xe 0x2e 0x3a 0x4c 0x54
+_ZN21StorageDeviceListenerC1EP7QObject ascii! 0x5e 0x62 0x64
+_ZN21StorageDeviceListenerC1EP7QObject ascii! 0x6a 0x70 0x72
+_ZN21StorageDeviceListenerC1EP7QObject ascii! 0x7a 0x80 0x82
+_ZN21StorageDeviceListenerC1EP7QObject ascii! 0x8a 0x98 0x9c
+_ZN21StorageDeviceListenerC1EP7QObject ascii! 0x196 0x1a0 0x1a2
+_ZN21StorageDeviceListenerC1EP7QObject ascii! 0x334 0x33c 0x33e
+_ZN21StorageDeviceListenerC1EP7QObject ascii! 0x434 0x43c 0x43e
+_ZN21StorageDeviceListenerC2EP7QObject ascii! 0x5e 0x62 0x64
+_ZN21StorageDeviceListenerC2EP7QObject ascii! 0x6a 0x70 0x72
+_ZN21StorageDeviceListenerC2EP7QObject ascii! 0x7a 0x80 0x82
+_ZN21StorageDeviceListenerC2EP7QObject ascii! 0x8a 0x98 0x9c
+_ZN21StorageDeviceListenerC2EP7QObject ascii! 0x196 0x1a0 0x1a2
+_ZN21StorageDeviceListenerC2EP7QObject ascii! 0x334 0x33c 0x33e
+_ZN21StorageDeviceListenerC2EP7QObject ascii! 0x434 0x43c 0x43e
