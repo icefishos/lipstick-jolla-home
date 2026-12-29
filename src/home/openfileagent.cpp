@@ -26,8 +26,7 @@ void showOpenError(const QString &message)
     auto *manager = NotificationManager::instance(false);
     if (!manager)
         return;
-    QVariantHash hints;
-    hints.insert(LipstickNotification::HINT_TRANSIENT, true);
+    const QVariantHash hints{{LipstickNotification::HINT_TRANSIENT, true}};
     manager->Notify(manager->systemApplicationName(), 0, QString(), QString(),
                     message, QStringList(), hints, 0);
 }
