@@ -8,30 +8,26 @@
 
 struct Shortcuts::Private
 {
-    LauncherWatcherModel *model;
-    SettingsBlocker *blocker;
+    std::unique_ptr<LauncherWatcherModel> model;
+    std::unique_ptr<SettingsBlocker> blocker;
 };
 
 Shortcuts::Shortcuts(QObject *parent)
     : QObject(parent)
-    , d(new Private{new LauncherWatcherModel(this), new SettingsBlocker(this)})
+    , d(new Private{std::unique_ptr<LauncherWatcherModel>(new LauncherWatcherModel(this)),
+                    std::unique_ptr<SettingsBlocker>(new SettingsBlocker(this))})
 {
     d->model->setFilePaths(lockscreenShortcuts());
-    connect(d->model, &LauncherWatcherModel::filePathsChanged, this, [this] {
+    connect(d->model.get(), &LauncherWatcherModel::filePathsChanged, this, [this] {
         d->blocker->setLockscreenShortcuts(d->model->filePaths());
     });
-    connect(d->blocker, &SettingsBlocker::lockscreenShortcutsChanged, this, [this] {
+    connect(d->blocker.get(), &SettingsBlocker::lockscreenShortcutsChanged, this, [this] {
         d->model->setFilePaths(d->blocker->lockscreenShortcuts());
         emit lockscreenShortcutsChanged();
     });
 }
 
-Shortcuts::~Shortcuts()
-{
-    delete d->blocker;
-    delete d->model;
-    delete d;
-}
+Shortcuts::~Shortcuts() = default;
 
 QStringList Shortcuts::lockscreenShortcuts() const
 {

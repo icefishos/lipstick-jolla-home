@@ -5,6 +5,7 @@
 #include <QObject>
 #include <QStringList>
 #include <launcheritem.h>
+#include <memory>
 
 class Shortcuts : public QObject
 {
@@ -24,5 +25,5 @@ signals:
 
 private:
     struct Private;
-    Private *d;
+    std::unique_ptr<Private> d;
 };
