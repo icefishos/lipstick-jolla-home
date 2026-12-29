@@ -20,3 +20,6 @@ _ZN12USBModeAgent7PrivateD1Ev 0x57900 0x2
 _ZN12USBModeAgentC2EP15HomeApplication 0x58f7c 0x3ec
 _ZN12USBModeAgent18notificationClosedEj 0x57858 0xe
 _ZNK8QMapDataI7QStringPKcE8findNodeERKS0_.isra.0 0x578a4 0x42
+_ZlsI9QQmlErrorE6QDebugS1_RK5QListIT_E 0x59574 0x134
+_ZNK8QMapNodeI7QStringPKcE4copyEP8QMapDataIS0_S2_E 0x596a8 0x94
+_ZN8QMapNodeI7QStringPKcE14destroySubTreeEv 0x5973c 0x3b8
