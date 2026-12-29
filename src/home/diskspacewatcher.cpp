@@ -4,6 +4,7 @@
 
 #include <QDBusConnection>
 #include <QDebug>
+#include <QLoggingCategory>
 #include <QStorageInfo>
 #include <QTimer>
 #include <cerrno>
@@ -15,8 +16,11 @@
 #include <sys/sysmacros.h>
 #include <unistd.h>
 
+Q_DECLARE_LOGGING_CATEGORY(lipstickLog)
+
 namespace {
 
+QStringList watchedPaths{QStringLiteral("/"), QStringLiteral("/home")};
 const char notificationCategory[] = "x-jolla.lipstick.diskspace";
 
 }
@@ -142,13 +146,14 @@ void DiskSpaceWatcher::checkQuota(const QString &path)
 
 void DiskSpaceWatcher::initializeQuota()
 {
-    const QString path = QStringLiteral("/home");
-    const QByteArray device = QStorageInfo(path).device();
-    struct stat status {};
-    if (stat(device.constData(), &status) == 0) {
-        m_devices.insert(qMakePair(quint32(major(status.st_rdev)), quint32(minor(status.st_rdev))), path);
-    } else {
-        qWarning() << "Could not get dev numbers for" << path << "Can not react to quota changes!";
+    for (const QString &path : watchedPaths) {
+        checkQuota(path);
+        const QStorageInfo storage(path);
+        struct stat status {};
+        if (stat(storage.device().data(), &status) >= 0) {
+            m_devices.insert(qMakePair(quint32(major(status.st_rdev)), quint32(minor(status.st_rdev))), path);
+        } else {
+            qCWarning(lipstickLog) << "Could not get dev numbers for" << path << "Can not react to quota changes!";
+        }
     }
-    checkQuota(path);
 }
