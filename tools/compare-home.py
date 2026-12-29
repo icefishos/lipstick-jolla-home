@@ -748,6 +748,33 @@ def linked_definitions(path, candidates):
     return selected, failures
 
 
+def startup_entry(elf, main_addresses):
+    entry = elf["e_entry"]
+    text = elf.get_section_by_name(".text")
+    address = entry & ~1
+    offset = address - text["sh_addr"]
+    if not entry & 1 or offset < 0:
+        return None
+    code = text.data()[offset:offset + 0x34]
+    if len(code) != 0x34:
+        return None
+    # Scrt1 uses a PC-relative GOT base and a separate offset for main.
+    if code[0x10:0x24] != bytes.fromhex("df f8 18 a0 05 a3 9a 44 4f f0 00 03 08 b4 04 48 5a f8 00 00"):
+        return None
+    imports = plt_targets(elf)
+    for offset, name in ((0x24, "__libc_start_main"), (0x28, "abort")):
+        first, second = struct.unpack_from("<HH", code, offset)
+        if (first & 0xF800 != 0xF000 or second & 0xD001 != 0xC000
+                or thumb_target(address + offset, first, second) not in imports.get(name, ())):
+            return None
+    got_delta, main_slot = struct.unpack_from("<II", code, 0x2c)
+    got = got_targets(elf)
+    if (got is None or (address + 0x2c + got_delta) & 0xffffffff != got[0]
+            or got[2].get(main_slot) not in main_addresses):
+        return None
+    return code[:0x24]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--objects", type=Path, default=Path("build/home/full"))
@@ -801,6 +828,16 @@ def main():
             if symbol["st_shndx"] != "SHN_UNDEF":
                 targets.setdefault(symbol.name, set()).add(symbol["st_value"] & ~1)
 
+        original_entry = elf["e_entry"]
+        original_startup = startup_entry(elf, {address | 1 for address in targets.get("main", ())})
+
+    startup_verified = False
+    if args.linked and original_startup is not None:
+        with args.linked.open("rb") as stream:
+            elf = ELFFile(stream)
+            linked_main = {symbol["st_value"] for symbol in funcs(elf) if symbol.name == "main"}
+            startup_verified = startup_entry(elf, linked_main) == original_startup
+
     output = csv.writer(sys.stdout, dialect="excel-tab", lineterminator="\n")
     output.writerow(("address", "size", "symbol", "object", "status", "detail"))
     totals = Counter()
@@ -822,7 +859,13 @@ def main():
                 status, detail = compare(candidate, original, address, targets, imports, rodata, got)
                 output.writerow((f"0x{address:x}", size, name, candidate[0], status, detail))
                 totals[status] += 1
+    if startup_verified:
+        output.writerow((f"0x{original_entry & ~1:x}", 0x34, "_start", "Scrt1.o",
+                         "verified-match", "startup imports and main GOT slot"))
+        totals["verified-match"] += 1
     for address, (sources, names) in sorted(known.items()):
+        if startup_verified and address == original_entry & ~1:
+            continue
         if not any(source.startswith("home-") for source in sources):
             output.writerow((f"0x{address:x}", "", ",".join(sorted(names)), "",
                              "unmapped-entry", ",".join(sorted(sources))))
