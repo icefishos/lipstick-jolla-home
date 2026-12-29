@@ -125,16 +125,19 @@ void DiskSpaceWatcher::showWarning()
     const QString summary = qtTrId("lipstick_jolla-low_disk_space_warning");
     const MRemoteAction action(QStringLiteral("com.jolla.settings"), QStringLiteral("/com/jolla/settings/ui"),
                                QStringLiteral("com.jolla.settings.ui"), QStringLiteral("showPage"),
-                               {QStringLiteral("system_settings/system/storage")});
-    const QVariantHash hints{
-        {LipstickNotification::HINT_CATEGORY, QLatin1String(notificationCategory)},
-        {LipstickNotification::HINT_URGENCY, 2},
-        {LipstickNotification::HINT_USER_REMOVABLE, false},
-        {LipstickNotification::HINT_PREVIEW_SUMMARY, summary},
-        {QString::fromLatin1(LipstickNotification::HINT_REMOTE_ACTION_PREFIX) + QStringLiteral("default"), action.toString()},
-    };
+                               QVariantList() << QStringLiteral("system_settings/system/storage"));
+    QVariantHash hints;
+    const QString defaultAction = QStringLiteral("default");
+    hints.insert(LipstickNotification::HINT_CATEGORY, QLatin1String(notificationCategory));
+    hints.insert(LipstickNotification::HINT_URGENCY, 2);
+    hints.insert(LipstickNotification::HINT_USER_REMOVABLE, false);
+    hints.insert(LipstickNotification::HINT_PREVIEW_SUMMARY, summary);
+    hints.insert(QString::fromUtf8(LipstickNotification::HINT_REMOTE_ACTION_PREFIX) + defaultAction,
+                 action.toString());
+
     m_notificationId = m_notifications->Notify(m_notifications->systemApplicationName(), m_notificationId,
-            QStringLiteral("icon-lock-warning"), summary, QString(), QStringList(), hints, -1);
+            QStringLiteral("icon-lock-warning"), summary, QString(),
+            QStringList() << defaultAction << QString(), hints, -1);
 }
 
 void DiskSpaceWatcher::checkQuota(const QString &path)
