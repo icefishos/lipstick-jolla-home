@@ -94,7 +94,7 @@ void LocationStatus::providerGetStatusFinished(QDBusPendingCallWatcher *watcher)
 void LocationStatus::updateState()
 {
     State next = Off;
-    for (qint32 status : m_providerStatus) {
+    Q_FOREACH (qint32 status, m_providerStatus) {
         if (status == 2) {
             if (next == Off)
                 next = Acquiring;
