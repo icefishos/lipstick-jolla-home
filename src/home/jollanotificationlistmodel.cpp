@@ -91,25 +91,50 @@ QVariantList JollaNotificationListModel::filters() const
     return result;
 }
 
+[[gnu::noinline]]
+JollaNotificationListModel::Filter::Filter(const QString &property, const QString &comparator,
+                                           const QVariant &value)
+    : property(property), comparator(comparator), value(value)
+{
+}
+
+[[gnu::noinline]]
+bool JollaNotificationListModel::Filter::operator==(const Filter &other) const
+{
+    return property == other.property && comparator == other.comparator && value == other.value;
+}
+
 void JollaNotificationListModel::setFilters(const QVariantList &filters)
 {
     QList<Filter> parsed;
-    for (const QVariant &entry : filters) {
+    foreach (const QVariant &entry, filters) {
         const QVariantMap map = qvariant_cast<QVariantMap>(entry);
-        const QString property = map.value(QStringLiteral("property")).toString();
-        const QString comparator = map.value(QStringLiteral("comparator")).toString();
-        const QVariant value = map.value(QStringLiteral("value"));
-        if (property.isEmpty() || comparator.isEmpty() || !value.isValid()) {
+        if (!map.contains("property") || !map.contains("comparator") || !map.contains("value")) {
             qWarning() << "Invalid filter specified:" << map;
             continue;
         }
-        const QMetaObject &meta = LipstickNotification::staticMetaObject;
-        parsed.append({property, comparator, value, meta.property(meta.indexOfProperty(property.toUtf8().constData()))});
+        const QString property = map.value("property").value<QString>();
+        const QString comparator = map.value("comparator").value<QString>();
+        const QVariant value = map.value("value");
+        parsed.append(Filter(property, comparator, value));
     }
+    if (m_filters == parsed)
+        return;
+
     m_filters = parsed;
     if (populated())
         refreshModel();
     emit filtersChanged();
+}
+
+[[gnu::noinline]]
+QVariant JollaNotificationListModel::Filter::read(LipstickNotification *notification) const
+{
+    if (!metaProperty.isReadable()) {
+        const QMetaObject &meta = LipstickNotification::staticMetaObject;
+        metaProperty = meta.property(meta.indexOfProperty(property.toUtf8().constData()));
+    }
+    return metaProperty.isReadable() ? metaProperty.read(notification) : QVariant();
 }
 
 bool JollaNotificationListModel::notificationShouldBeShown(LipstickNotification *notification)
@@ -121,12 +146,7 @@ bool JollaNotificationListModel::notificationShouldBeShown(LipstickNotification 
 
     const QList<Filter> filters = m_filters;
     for (const Filter &filter : filters) {
-        QMetaProperty property = filter.metaProperty;
-        if (!property.isReadable()) {
-            const QMetaObject &meta = LipstickNotification::staticMetaObject;
-            property = meta.property(meta.indexOfProperty(filter.property.toUtf8().constData()));
-        }
-        const QVariant value = property.read(notification);
+        const QVariant value = filter.read(notification);
         const QString &op = filter.comparator;
         if (op == QLatin1String("==")) {
             if (value != filter.value)

@@ -33,10 +33,14 @@ protected:
 
 private:
     struct Filter {
+        Filter(const QString &property, const QString &comparator, const QVariant &value);
+        bool operator==(const Filter &other) const;
+        QVariant read(LipstickNotification *notification) const;
+
         QString property;
         QString comparator;
         QVariant value;
-        QMetaProperty metaProperty;
+        mutable QMetaProperty metaProperty;
     };
 
     QList<uint> m_filterIds;
