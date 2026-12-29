@@ -84,8 +84,7 @@ void JollaNotificationListModel::setFilterIds(const QList<uint> &ids)
 
 void JollaNotificationListModel::markAsDisplayed(const QVariantList &ids)
 {
-    const QVariantList entries = ids;
-    for (const QVariant &entry : entries) {
+    foreach (const QVariant &entry, ids) {
         const uint id = entry.toUInt();
         if (id)
             NotificationListModel::markAsDisplayed(id);
