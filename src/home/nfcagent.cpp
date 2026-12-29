@@ -108,12 +108,11 @@ void NfcAgent::handleTargetPresentChanged(bool present)
 
 void NfcAgent::closeWindow()
 {
-    d->pendingContent.clear();
-    if (d->window) {
-        d->window->hide();
-        delete d->window;
-        d->window = nullptr;
-    }
+    Private *data = d;
+    data->pendingContent.clear();
+    data->window->hide();
+    delete data->window;
+    data->window = nullptr;
 }
 
 bool NfcAgent::Private::createWindow()
