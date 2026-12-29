@@ -4,6 +4,7 @@
 
 #include <QObject>
 #include <QStringList>
+#include <memory>
 
 class SettingsBlocker : public QObject
 {
@@ -25,5 +26,5 @@ private:
     friend class SettingsUpdater;
     QStringList blockedShortcuts() const;
     struct Private;
-    Private *d;
+    std::unique_ptr<Private> d;
 };

@@ -24,7 +24,7 @@ struct SettingsBlocker::Private
     void setHasModems(bool available);
 
     SettingsBlocker *owner;
-    Sailfish::AccessPolicy *policy;
+    std::unique_ptr<Sailfish::AccessPolicy> policy;
     QSharedPointer<QOfonoExtModemManager> modems;
     MDConfItem shortcuts;
     bool hasModems;
@@ -120,23 +120,19 @@ SettingsBlocker::SettingsBlocker(QObject *parent)
     connect(d->modems.data(), &QOfonoExtModemManager::validChanged, this, [this](bool valid) {
         d->setHasModems(valid && !d->modems->availableModems().isEmpty());
     });
-    connect(d->policy, &Sailfish::AccessPolicy::cameraAppEnabledChanged, this, [this] {
+    connect(d->policy.get(), &Sailfish::AccessPolicy::cameraAppEnabledChanged, this, [this] {
         d->writeMaskedSettings();
         emit blockedShortcutsChanged();
         emit lockscreenShortcutsChanged();
     });
-    connect(d->policy, &Sailfish::AccessPolicy::browserEnabledChanged, this, [this] {
+    connect(d->policy.get(), &Sailfish::AccessPolicy::browserEnabledChanged, this, [this] {
         d->writeMaskedSettings();
         emit blockedShortcutsChanged();
     });
     connect(&d->shortcuts, &MDConfItem::valueChanged, this, &SettingsBlocker::lockscreenShortcutsChanged);
 }
 
-SettingsBlocker::~SettingsBlocker()
-{
-    delete d->policy;
-    delete d;
-}
+SettingsBlocker::~SettingsBlocker() = default;
 
 QStringList SettingsBlocker::blockedShortcuts() const
 {
