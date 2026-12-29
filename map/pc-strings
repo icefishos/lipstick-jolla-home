@@ -280,3 +280,4 @@ _ZN21StorageDeviceListenerC2EP7QObject ascii! 0x8a 0x98 0x9c
 _ZN21StorageDeviceListenerC2EP7QObject ascii! 0x196 0x1a0 0x1a2
 _ZN21StorageDeviceListenerC2EP7QObject ascii! 0x334 0x33c 0x33e
 _ZN21StorageDeviceListenerC2EP7QObject ascii! 0x434 0x43c 0x43e
+_Z13memoryCardLogv ascii! 0x2c 0x34 0x36

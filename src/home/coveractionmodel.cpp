@@ -12,7 +12,7 @@
 #include <lipstickcompositor.h>
 #include <lipstickcompositorwindow.h>
 
-Q_LOGGING_CATEGORY(lipstickLog, "org.sailfishos.lipstick", QtWarningMsg)
+Q_DECLARE_LOGGING_CATEGORY(lipstickLog)
 
 namespace {
 
@@ -104,6 +104,8 @@ QHash<int, QByteArray> CoverActionModel::roleNames() const
     return roles;
 }
 
+// The shipped trigger aligns its literal pool to eight bytes.
+[[gnu::aligned(8)]]
 void CoverActionModel::trigger(int id)
 {
     if (id < 0 || id >= m_actions.size())
