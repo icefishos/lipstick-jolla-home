@@ -134,6 +134,7 @@ _ZN5QListI8QVariantE7deallocEPN9QListData4DataE.isra.0 0x2cfb0 0x3a
 _ZN5QListI9QQmlErrorED1Ev 0x344ec 0x52
 _ZN5QListI9QQmlErrorED2Ev 0x344ec 0x52
 _ZN5QListI8QVariantE7deallocEPN9QListData4DataE.isra.0 0x45c84 0x3a
+_ZN5QListI8QVariantE7deallocEPN9QListData4DataE.isra.0 0x4aa2c 0x3a
 _ZN5QListI8QVariantE7deallocEPN9QListData4DataE.isra.0 0x50238 0x3a
 # Metatype callbacks verified at their Qt registration references.
 _ZN17QtMetaTypePrivate23QMetaTypeFunctionHelperI16QQmlListPropertyI10WindowTypeELb1EE8DestructEPv 0x3095c 0x2
