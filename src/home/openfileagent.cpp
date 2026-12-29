@@ -27,8 +27,8 @@ void showOpenError(const QString &message)
     if (!manager)
         return;
     const QVariantHash hints{{LipstickNotification::HINT_TRANSIENT, true}};
-    manager->Notify(manager->systemApplicationName(), 0, QString(), QString(),
-                    message, QStringList(), hints, 0);
+    manager->Notify(manager->systemApplicationName(), 0, QString(), message,
+                    QString(), QStringList(), hints, 0);
 }
 
 }
