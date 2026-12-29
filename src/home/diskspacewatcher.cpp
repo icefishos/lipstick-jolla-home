@@ -132,12 +132,15 @@ void DiskSpaceWatcher::showWarning()
     hints.insert(LipstickNotification::HINT_URGENCY, 2);
     hints.insert(LipstickNotification::HINT_USER_REMOVABLE, false);
     hints.insert(LipstickNotification::HINT_PREVIEW_SUMMARY, summary);
-    hints.insert(QString::fromUtf8(LipstickNotification::HINT_REMOTE_ACTION_PREFIX) + defaultAction,
-                 action.toString());
+    {
+        const QString key = QString::fromUtf8(LipstickNotification::HINT_REMOTE_ACTION_PREFIX) + defaultAction;
+        hints.insert(key, action.toString());
+    }
 
+    QStringList actions;
+    actions << defaultAction << QString();
     m_notificationId = m_notifications->Notify(m_notifications->systemApplicationName(), m_notificationId,
-            QStringLiteral("icon-lock-warning"), summary, QString(),
-            QStringList() << defaultAction << QString(), hints, -1);
+            QStringLiteral("icon-lock-warning"), summary, QString(), actions, hints, -1);
 }
 
 void DiskSpaceWatcher::checkQuota(const QString &path)
