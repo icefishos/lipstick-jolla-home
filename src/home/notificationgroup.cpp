@@ -174,6 +174,26 @@ const QVariant &NotificationGroup::key() const
     return m_key;
 }
 
+bool NotificationGroup::additionChangesOrder(const QList<LipstickNotification *> &members,
+                                             int &urgency, int &priority, quint64 &timestamp) const
+{
+    const int oldUrgency = m_urgency;
+    const int oldPriority = m_priority;
+    const quint64 oldTimestamp = m_timestamp;
+    int newUrgency = oldUrgency;
+    int newPriority = oldPriority;
+    quint64 newTimestamp = oldTimestamp;
+    Q_FOREACH (auto *member, members) {
+        newUrgency = qMax(member->urgency(), newUrgency);
+        newPriority = qMax(member->priority(), newPriority);
+        newTimestamp = qMax(member->internalTimestamp(), newTimestamp);
+    }
+    urgency = newUrgency;
+    priority = newPriority;
+    timestamp = newTimestamp;
+    return newTimestamp > oldTimestamp || newPriority > oldPriority || newUrgency > oldUrgency;
+}
+
 bool NotificationGroup::removalChangesOrder(const QList<LipstickNotification *> &members,
                                             int &urgency, int &priority, quint64 &timestamp) const
 {

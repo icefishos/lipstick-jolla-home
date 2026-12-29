@@ -252,6 +252,10 @@ void JollaNotificationGroupModel::insertNotification(LipstickNotification *notif
     }
 
     const int previousRow = newGroup ? -1 : m_groups.indexOf(group);
+    int urgency, priority;
+    quint64 timestamp;
+    const bool orderChanged = !newGroup
+            && group->additionChangesOrder({notification}, urgency, priority, timestamp);
     group->addMember(notification);
 
     if (newGroup) {
@@ -259,7 +263,7 @@ void JollaNotificationGroupModel::insertNotification(LipstickNotification *notif
         beginInsertRows(QModelIndex(), row, row);
         m_groups.insert(row, group);
         endInsertRows();
-    } else {
+    } else if (orderChanged) {
         const int row = insertionRow(group, previousRow);
         if (row < previousRow && beginMoveRows(QModelIndex(), previousRow, previousRow, QModelIndex(), row)) {
             m_groups.move(previousRow, row);
