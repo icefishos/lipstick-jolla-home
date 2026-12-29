@@ -17,6 +17,8 @@
 #include <unistd.h>
 
 Q_DECLARE_LOGGING_CATEGORY(lipstickLog)
+using MajorMinorPair = QPair<quint32, quint32>;
+Q_DECLARE_METATYPE(MajorMinorPair)
 
 namespace {
 
@@ -172,7 +174,7 @@ void DiskSpaceWatcher::checkQuota(const QString &path)
                                                           quint32(minor(status.st_rdev))));
         }
         if (deviceNumbers.isValid()) {
-            m_devices[deviceNumbers.value<QPair<quint32, quint32>>()] = path;
+            m_devices[deviceNumbers.value<MajorMinorPair>()] = path;
         } else {
             qCWarning(lipstickLog) << "Could not get dev numbers for" << path << "Can not react to quota changes!";
         }
