@@ -9,17 +9,17 @@
 
 #include <algorithm>
 
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0) && Q_PROCESSOR_WORDSIZE == 4
 namespace {
 
-using IdIterator = QList<uint>::const_iterator;
-
 [[gnu::noinline]]
-IdIterator findFilterId(IdIterator begin, IdIterator end, const uint &id)
+const uint *findFilterId(const uint *begin, const uint *end, const uint &id)
 {
     return std::find(begin, end, id);
 }
 
 }
+#endif
 
 JollaNotificationListModel::JollaNotificationListModel(QObject *parent)
     : NotificationListModel(parent)
@@ -156,9 +156,17 @@ bool JollaNotificationListModel::notificationShouldBeShown(LipstickNotification 
 {
     if (!NotificationListModel::notificationShouldBeShown(notification))
         return false;
-    if (!m_filterIds.isEmpty()
-            && findFilterId(m_filterIds.cbegin(), m_filterIds.cend(), notification->id()) == m_filterIds.cend())
-        return false;
+    if (!m_filterIds.isEmpty()) {
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0) && Q_PROCESSOR_WORDSIZE == 4
+        // Qt 5 uses array-compatible storage for uint on 32-bit targets.
+        const auto *begin = reinterpret_cast<const uint *>(m_filterIds.cbegin().i);
+        const auto *end = reinterpret_cast<const uint *>(m_filterIds.cend().i);
+        if (findFilterId(begin, end, notification->id()) == end)
+#else
+        if (!m_filterIds.contains(notification->id()))
+#endif
+            return false;
+    }
 
     foreach (const Filter &filter, m_filters) {
         const QVariant value = filter.read(notification);
