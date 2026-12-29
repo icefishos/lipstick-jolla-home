@@ -42,6 +42,8 @@ public:
     Q_INVOKABLE int mapRowToSource(int row);
 
 private:
+    void dumpMap() const;
+
     QList<int> m_rows;
     QBasicTimer m_timer;
 };

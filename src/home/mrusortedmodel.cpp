@@ -14,6 +14,16 @@ QObject *MruSortedModel::model() const
     return sourceModel();
 }
 
+void MruSortedModel::dumpMap() const
+{
+    qDebug() << "DUMPMAP BEGIN";
+    if (m_rows.size() != sourceModel()->rowCount())
+        qDebug() << "   ROW COUNT MISMATCH";
+    for (int row = 0; row < m_rows.size(); ++row)
+        qDebug() << "    " << row << m_rows.at(row) << data(index(row, 0), Qt::UserRole + 3);
+    qDebug() << "DUMPMAP DONE";
+}
+
 void MruSortedModel::setModel(QObject *model)
 {
     if (model == sourceModel())

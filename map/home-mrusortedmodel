@@ -25,3 +25,4 @@ _ZN14MruSortedModelD2Ev 0x64114 0x58
 _ZN14MruSortedModelD1Ev 0x64114 0x58
 _ZN14MruSortedModelD0Ev 0x6416c 0x60
 _ZNK14MruSortedModel5indexEiiRK11QModelIndex.localalias 0x42d30 0x2c
+_ZNK14MruSortedModel7dumpMapEv 0x4371c 0x378
