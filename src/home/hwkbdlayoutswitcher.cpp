@@ -12,6 +12,8 @@
 #include <mdconfitem.h>
 #include <notificationmanager.h>
 
+template __attribute__((noinline)) QList<QFileInfo>::QList(const QList<QFileInfo> &);
+
 HWKbdLayoutSwitcher::HWKbdLayoutSwitcher(QObject *parent)
     : QObject(parent)
     , m_enabledLayouts(new MDConfItem("/sailfish/text_input/enabled_hw_layouts", this))
@@ -21,10 +23,10 @@ HWKbdLayoutSwitcher::HWKbdLayoutSwitcher(QObject *parent)
 
     const QDir directory("/usr/share/maliit/plugins/com/jolla/hwkbdlayouts/",
                          "*.conf", QDir::Name, QDir::AllEntries);
-    for (const QFileInfo &file : directory.entryInfoList()) {
+    Q_FOREACH (const QFileInfo &file, directory.entryInfoList()) {
         QSettings layout(file.absoluteFilePath(), QSettings::IniFormat);
         layout.setIniCodec("UTF-8");
-        for (const QString &group : layout.childGroups())
+        Q_FOREACH (const QString &group, layout.childGroups())
             m_layoutNames.insert(group, layout.value(group + QStringLiteral("/name")).toString());
     }
 }

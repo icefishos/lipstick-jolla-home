@@ -17,3 +17,5 @@ _ZN5QHashIi15QHashDummyValueED1Ev 0x5fc34 0x4c
 _ZN5QHashIi15QHashDummyValueED2Ev 0x5fc34 0x4c
 _ZN5QHashIi15QHashDummyValueE13detach_helperEv 0x608c8 0x68
 _ZN5QHashIi15QHashDummyValueE13duplicateNodeEPN9QHashData4NodeEPv 0x5fc20 0x14
+_ZN5QListI9QFileInfoEC1ERKS1_ 0x5fcd4 0xb0
+_ZN5QListI9QFileInfoEC2ERKS1_ 0x5fcd4 0xb0
