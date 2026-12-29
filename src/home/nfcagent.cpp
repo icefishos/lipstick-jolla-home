@@ -193,11 +193,12 @@ int NfcAgent::handleNfcTagSmartPoster(const QString &uri, const QString &title, 
 
 void NfcAgent::screenUnlocked()
 {
-    if (!LipstickSettings::instance()->lockscreenVisible() && d->pending) {
-        d->showContent(d->pendingTitle, d->pendingContent, d->pendingUri);
-        d->pending = false;
-        d->pendingTitle.clear();
-        d->pendingContent.clear();
+    Private *data = d;
+    if (!LipstickSettings::instance()->lockscreenVisible() && data->pending) {
+        data->showContent(data->pendingTitle, data->pendingContent, data->pendingUri);
+        data->pending = false;
+        data->pendingTitle.clear();
+        data->pendingContent.clear();
     }
 }
 
