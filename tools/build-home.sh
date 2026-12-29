@@ -10,12 +10,15 @@ out=$PWD/build/home/full
 mkdir -p "$out"
 
 compile() {
-    local alignment=()
+    local flags=()
     if [[ "$1" == src/home/pinqueryagent.cpp ]]; then
         # The shipped constructor aligns its doubleword literal pool to eight bytes.
-        alignment=(-falign-functions=8)
+        flags=(-falign-functions=8)
+    elif [[ "$1" == src/home/notificationmetatypes.cpp ]]; then
+        # The shipped registrations load the type name directly.
+        flags=(-fno-section-anchors)
     fi
-    tools/cross g++ --sysroot="$T" $F $SYS "${alignment[@]}" -fvisibility=default -c "$1" -o "$2"
+    tools/cross g++ --sysroot="$T" $F $SYS "${flags[@]}" -fvisibility=default -c "$1" -o "$2"
 }
 
 objects=()
