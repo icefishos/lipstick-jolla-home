@@ -330,8 +330,7 @@ storage listener definitions for the three map helpers that also appear in
 moc output.
 
 The linked report has 1,573 verified rows, one match with masked relocation
-fields, and 183 differences. Four mapped rows lack a linked candidate, and
-58 known entries lack a map. Exported Qt helpers are mapped from the
+fields, and 183 differences. Every mapped row has a linked candidate, and 58 known entries lack a map. Exported Qt helpers are mapped from the
 reference symbol table, with separate addresses recorded for verified local
 clones.
 
