@@ -100,7 +100,7 @@ void JollaNotificationListModel::setFilters(const QVariantList &filters)
         const QString comparator = map.value(QStringLiteral("comparator")).toString();
         const QVariant value = map.value(QStringLiteral("value"));
         if (property.isEmpty() || comparator.isEmpty() || !value.isValid()) {
-            qWarning() << "Invalid filter specified:" << entry;
+            qWarning() << "Invalid filter specified:" << map;
             continue;
         }
         const QMetaObject &meta = LipstickNotification::staticMetaObject;

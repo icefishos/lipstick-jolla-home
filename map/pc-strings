@@ -259,3 +259,5 @@ _ZlsI9QQmlErrorE6QDebugS1_RK5QListIT_E ascii! 0x30 0x3a 0x3a
 _ZNK13OpenFileAgent9roleNamesEv ascii! 0x7c 0x86 0x8a
 _ZNK13OpenFileAgent9roleNamesEv ascii! 0x90 0x9a 0x9e
 _GLOBAL__sub_I_settingsupdater.cpp qstring! 0xa 0x12 0x12 0x24 0x2c
+_ZlsI7QString8QVariantE6QDebugS2_RK4QMapIT_T0_E ascii! 0x8 0x10 0x16
+_ZlsI7QString8QVariantE6QDebugS2_RK4QMapIT_T0_E ascii! 0x76 0x7a 0x7c

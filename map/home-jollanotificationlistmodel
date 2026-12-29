@@ -35,3 +35,4 @@ _ZN5QListIiE18detach_helper_growEii 0x3976c 0xac
 _ZN5QListIiE6appendERKi 0x39818 0x36
 _ZN5QListIjEC1ERKS0_ 0x3cb14 0x62
 _ZN5QListIjEC2ERKS0_ 0x3cb14 0x62
+_ZlsI7QString8QVariantE6QDebugS2_RK4QMapIT_T0_E 0x3cb78 0x1d4
