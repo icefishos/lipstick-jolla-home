@@ -95,12 +95,14 @@ void JollaNotificationListModel::markAsDisplayed(const QVariantList &ids)
 QVariantList JollaNotificationListModel::filters() const
 {
     QVariantList result;
-    for (const Filter &filter : m_filters) {
-        result.append(QVariantMap{
-            {QStringLiteral("property"), filter.property},
-            {QStringLiteral("comparator"), filter.comparator},
-            {QStringLiteral("value"), filter.value},
-        });
+    auto it = m_filters.cbegin();
+    const auto end = m_filters.cend();
+    for (; it != end; ++it) {
+        QVariantMap map;
+        map.insert("property", it->property);
+        map.insert("comparator", it->comparator);
+        map.insert("value", it->value);
+        result.append(map);
     }
     return result;
 }
