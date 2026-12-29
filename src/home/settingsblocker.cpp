@@ -4,6 +4,7 @@
 
 #include "appblacklist.h"
 
+#include <QFileInfo>
 #include <QSharedPointer>
 #include <accesspolicy.h>
 #include <deviceinfo.h>
@@ -18,6 +19,7 @@ struct SettingsBlocker::Private
 
     QStringList blockedShortcuts() const;
     QStringList lockscreenShortcuts() const;
+    void setLockscreenShortcuts(const QStringList &paths);
     void writeMaskedSettings() const;
     void setHasModems(bool available);
 
@@ -157,4 +159,26 @@ QStringList SettingsBlocker::Private::lockscreenShortcuts() const
     for (const QString &entry : blocked)
         shortcuts.removeAll(entry);
     return shortcuts;
+}
+
+void SettingsBlocker::setLockscreenShortcuts(const QStringList &paths)
+{
+    d->setLockscreenShortcuts(paths);
+}
+
+void SettingsBlocker::Private::setLockscreenShortcuts(const QStringList &paths)
+{
+    QStringList current = lockscreenShortcuts();
+    QStringList updated;
+    for (const QString &entry : current) {
+        if (QFileInfo(entry).completeSuffix() != QStringLiteral("desktop")
+                || paths.contains(entry, Qt::CaseInsensitive))
+            updated.append(entry);
+    }
+    for (const QString &path : paths) {
+        if (!updated.contains(path, Qt::CaseInsensitive))
+            updated.append(path);
+    }
+    if (updated != current)
+        shortcuts.set(updated);
 }

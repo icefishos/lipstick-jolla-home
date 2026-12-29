@@ -17,12 +17,12 @@ Shortcuts::Shortcuts(QObject *parent)
     , d(new Private{new LauncherWatcherModel(this), new SettingsBlocker(this)})
 {
     d->model->setFilePaths(lockscreenShortcuts());
-    connect(d->model, &LauncherWatcherModel::filePathsChanged, this, [this] {
-        emit lockscreenShortcutsChanged();
-    });
     connect(d->blocker, &SettingsBlocker::lockscreenShortcutsChanged, this, [this] {
         d->model->setFilePaths(d->blocker->lockscreenShortcuts());
         emit lockscreenShortcutsChanged();
+    });
+    connect(d->model, &LauncherWatcherModel::filePathsChanged, this, [this] {
+        d->blocker->setLockscreenShortcuts(d->model->filePaths());
     });
 }
 

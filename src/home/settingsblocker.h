@@ -15,6 +15,7 @@ public:
     ~SettingsBlocker() override;
 
     QStringList lockscreenShortcuts() const;
+    void setLockscreenShortcuts(const QStringList &paths);
 
 signals:
     void blockedShortcutsChanged();
