@@ -33,12 +33,12 @@ DiskSpaceWatcher::DiskSpaceWatcher(QObject *parent)
     if (!QDBusConnection::systemBus().connect(QStringLiteral("com.nokia.diskmonitor"),
             QStringLiteral("/com/nokia/diskmonitor/signal"), QStringLiteral("com.nokia.diskmonitor.signal"),
             QStringLiteral("disk_space_state_ind"), this, SLOT(handleDiskMonitorWarning(QString,int)))) {
-        qWarning() << "Unable to connect to disk space monitor service";
+        qCWarning(lipstickLog) << "Unable to connect to disk space monitor service";
     }
     if (!QDBusConnection::systemBus().connect(QString(), QStringLiteral("/"),
             QStringLiteral("com.system.quota.warning"), QStringLiteral("warning"),
             this, SLOT(handleQuotaWarning(quint32,quint64,quint32,quint32,quint32,quint64)))) {
-        qWarning() << "Unable to connect to quota nld signal";
+        qCWarning(lipstickLog) << "Unable to connect to quota nld signal";
     }
 
     const auto previous = m_notifications->GetNotificationsByCategory(QLatin1String(notificationCategory)).notifications();
@@ -85,7 +85,7 @@ void DiskSpaceWatcher::handleQuotaWarning(quint32 quotaType, quint64 excessId, q
 
 void DiskSpaceWatcher::updateState(const QString &path, int state, Cause cause)
 {
-    qDebug() << "Low disk space change on path:" << path << "state:" << state << "cause:" << cause;
+    qCWarning(lipstickLog) << "Low disk space change on path:" << path << "state:" << state << "cause:" << cause;
     const int current = m_warnings.value(path, None);
     const int next = state > Normal ? current | cause : current & ~cause;
     if (next)
@@ -130,11 +130,12 @@ void DiskSpaceWatcher::showWarning()
 
 void DiskSpaceWatcher::checkQuota(const QString &path)
 {
-    const QByteArray device = QStorageInfo(path).device();
+    const QStorageInfo storage(path);
     struct dqblk quota {};
-    if (quotactl(QCMD(Q_GETQUOTA, USRQUOTA), device.constData(), getuid(), reinterpret_cast<char *>(&quota)) < 0) {
+    if (quotactl(QCMD(Q_GETQUOTA, USRQUOTA), storage.device().data(),
+                 getuid(), reinterpret_cast<char *>(&quota)) < 0) {
         if (errno != ENOSYS && errno != ESRCH)
-            qWarning() << "Error fetching quota information for" << path;
+            qCWarning(lipstickLog) << "Error fetching quota information for" << path;
         return;
     }
     const quint64 blocks = quota.dqb_curspace / 1024;
