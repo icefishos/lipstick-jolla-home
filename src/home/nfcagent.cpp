@@ -51,6 +51,7 @@ NfcAgent::Private::Private(NfcAgent *agent)
 NfcAgent::Private::~Private()
 {
     delete window;
+    window = nullptr;
 }
 
 QDBusArgument &operator<<(QDBusArgument &argument, const NfcAgent::Icon &icon)

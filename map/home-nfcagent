@@ -16,8 +16,8 @@ _ZN8NfcAgent11qt_metacastEPKc 0x67730 0x30
 _ZN8NfcAgent11qt_metacallEN11QMetaObject4CallEiPPv 0x67760 0x3a
 _ZN8NfcAgent7PrivateC1EPS_ 0x5650c 0x58
 _ZN8NfcAgent7PrivateC2EPS_ 0x5650c 0x58
-_ZN8NfcAgent7PrivateD1Ev 0x56564 0x74
-_ZN8NfcAgent7PrivateD2Ev 0x56564 0x74
+_ZN8NfcAgent7PrivateD1Ev 0x56564 0x72
+_ZN8NfcAgent7PrivateD2Ev 0x56564 0x72
 _ZN8NfcAgent7Private12createWindowEv 0x56e0c 0x3a0
 _ZN8NfcAgent7Private11showContentERK7QStringS3_b 0x5744c 0x15c
 _ZlsR13QDBusArgumentRKN8NfcAgent4IconE 0x565f8 0x22
