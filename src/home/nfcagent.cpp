@@ -26,6 +26,8 @@ struct NfcAgent::Private
     ~Private();
 
     int showContent(const QString &title, const QString &content, bool isUri);
+    int deferContent(const QString &title, const QString &content, bool isUri);
+    void showLockedNotification(const QString &body);
     bool createWindow();
 
     NfcAgent *agent;
@@ -135,20 +137,33 @@ bool NfcAgent::Private::createWindow()
     return true;
 }
 
+[[gnu::noinline]]
+int NfcAgent::Private::deferContent(const QString &title, const QString &content, bool isUri)
+{
+    pendingTitle = title;
+    pendingContent = content;
+    pendingUri = isUri;
+    pending = true;
+    return 1;
+}
+
+[[gnu::noinline, gnu::optimize("no-ipa-sra")]]
+void NfcAgent::Private::showLockedNotification(const QString &body)
+{
+    auto *manager = NotificationManager::instance(true);
+    QVariantHash hints;
+    hints.insert(LipstickNotification::HINT_TRANSIENT, true);
+    hints.insert(LipstickNotification::HINT_URGENCY, 2);
+    manager->Notify(manager->systemApplicationName(), 0, "icon-system-warning",
+                    QString(), body, QStringList(), hints, -1);
+}
+
 int NfcAgent::Private::showContent(const QString &title, const QString &content, bool isUri)
 {
     if (LipstickSettings::instance()->lockscreenVisible()) {
-        auto *manager = NotificationManager::instance(true);
-        const QVariantHash hints{{LipstickNotification::HINT_TRANSIENT, true},
-                                 {LipstickNotification::HINT_URGENCY, 2}};
-        manager->Notify(manager->systemApplicationName(), 0, "icon-system-warning",
-                        qtTrId("lipstick-jolla-home-nfc_device_locked"), QString(), QStringList(), hints, -1);
+        showLockedNotification(qtTrId("lipstick-jolla-home-nfc_device_locked"));
         LipstickCompositor::instance()->showUnlockScreen();
-        pendingTitle = title;
-        pendingContent = content;
-        pendingUri = isUri;
-        pending = true;
-        return 1;
+        return deferContent(title, content, isUri);
     }
 
     if (!createWindow())
