@@ -14,7 +14,9 @@ Q_LOGGING_CATEGORY(memoryCardLog, "org.sailfishos.lipstick.memorycard", QtWarnin
 
 namespace {
 
+[[maybe_unused]] const QString propertiesChangedSignal = QStringLiteral("PropertiesChanged");
 const QString interfacesAddedSignal = QStringLiteral("InterfacesAdded");
+[[maybe_unused]] const QString interfacesRemovedSignal = QStringLiteral("InterfacesRemoved");
 const QString cryptoBackingDevice = QStringLiteral("CryptoBackingDevice");
 const QString driveProperty = QStringLiteral("Drive");
 
