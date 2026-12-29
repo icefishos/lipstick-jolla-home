@@ -86,12 +86,20 @@ void DiskSpaceWatcher::handleQuotaWarning(quint32 quotaType, quint64 excessId, q
 void DiskSpaceWatcher::updateState(const QString &path, int state, Cause cause)
 {
     qCWarning(lipstickLog) << "Low disk space change on path:" << path << "state:" << state << "cause:" << cause;
-    const int current = m_warnings.value(path, None);
-    const int next = state > Normal ? current | cause : current & ~cause;
-    if (next)
-        m_warnings.insert(path, next);
-    else if (current)
-        m_warnings.remove(path);
+    if (!m_warnings.contains(path)) {
+        if (state > Normal)
+            m_warnings.insert(path, cause);
+    } else {
+        const int current = m_warnings.value(path);
+        if (state > Normal) {
+            if (!(current & cause))
+                m_warnings.insert(path, current | cause);
+        } else if (current == cause) {
+            m_warnings.remove(path);
+        } else if (current & cause) {
+            m_warnings.insert(path, current & ~cause);
+        }
+    }
 
     if (m_warnings.isEmpty())
         closeWarning();
