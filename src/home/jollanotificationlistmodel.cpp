@@ -7,6 +7,20 @@
 #include <lipsticknotification.h>
 #include <notificationmanager.h>
 
+#include <algorithm>
+
+namespace {
+
+using IdIterator = QList<uint>::const_iterator;
+
+[[gnu::noinline]]
+IdIterator findFilterId(IdIterator begin, IdIterator end, const uint &id)
+{
+    return std::find(begin, end, id);
+}
+
+}
+
 JollaNotificationListModel::JollaNotificationListModel(QObject *parent)
     : NotificationListModel(parent)
 {
@@ -137,38 +151,43 @@ QVariant JollaNotificationListModel::Filter::read(LipstickNotification *notifica
     return metaProperty.isReadable() ? metaProperty.read(notification) : QVariant();
 }
 
+[[gnu::optimize("no-inline-functions")]]
 bool JollaNotificationListModel::notificationShouldBeShown(LipstickNotification *notification)
 {
     if (!NotificationListModel::notificationShouldBeShown(notification))
         return false;
-    if (!m_filterIds.isEmpty() && !m_filterIds.contains(notification->id()))
+    if (!m_filterIds.isEmpty()
+            && findFilterId(m_filterIds.cbegin(), m_filterIds.cend(), notification->id()) == m_filterIds.cend())
         return false;
 
-    const QList<Filter> filters = m_filters;
-    for (const Filter &filter : filters) {
+    foreach (const Filter &filter, m_filters) {
         const QVariant value = filter.read(notification);
         const QString &op = filter.comparator;
-        if (op == QLatin1String("==")) {
+        if (op == QStringLiteral("==")) {
             if (value != filter.value)
                 return false;
-        } else if (op == QLatin1String("!=")) {
+        } else if (op == QStringLiteral("!=")) {
             if (value == filter.value)
                 return false;
-        } else if (op == QLatin1String(">")) {
+        } else if (op == QStringLiteral(">")) {
             if (!(value > filter.value))
                 return false;
-        } else if (op == QLatin1String(">=")) {
+        } else if (op == QStringLiteral(">=")) {
             if (!(value >= filter.value))
                 return false;
-        } else if (op == QLatin1String("<")) {
+        } else if (op == QStringLiteral("<")) {
             if (!(value < filter.value))
                 return false;
-        } else if (op == QLatin1String("<=")) {
+        } else if (op == QStringLiteral("<=")) {
             if (!(value <= filter.value))
                 return false;
-        } else if (op == QLatin1String("match") || op == QLatin1String("!match")) {
-            const bool matched = QRegularExpression(filter.value.toString()).match(value.toString()).hasMatch();
-            if (matched != (op == QLatin1String("match")))
+        } else if (op == QStringLiteral("match")) {
+            const QRegularExpression expression(filter.value.toString());
+            if (!expression.match(value.toString()).hasMatch())
+                return false;
+        } else if (op == QStringLiteral("!match")) {
+            const QRegularExpression expression(filter.value.toString());
+            if (expression.match(value.toString()).hasMatch())
                 return false;
         }
     }
