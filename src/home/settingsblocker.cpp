@@ -19,6 +19,7 @@ struct SettingsBlocker::Private
     QStringList blockedShortcuts() const;
     QStringList lockscreenShortcuts() const;
     void writeMaskedSettings() const;
+    void setHasModems(bool available);
 
     SettingsBlocker *owner;
     Sailfish::AccessPolicy *policy;
@@ -33,6 +34,15 @@ __attribute__((always_inline)) inline void SettingsBlocker::Private::writeMasked
     MDConfItem masked("/apps/jolla-settings/maskedSettings");
     masked.set(blocked);
     masked.sync();
+}
+
+__attribute__((always_inline)) inline void SettingsBlocker::Private::setHasModems(bool available)
+{
+    if (hasModems != available) {
+        hasModems = available;
+        writeMaskedSettings();
+        emit owner->blockedShortcutsChanged();
+    }
 }
 
 SettingsBlocker::Private::Private(SettingsBlocker *owner)
@@ -103,20 +113,10 @@ SettingsBlocker::SettingsBlocker(QObject *parent)
 {
     connect(d->modems.data(), &QOfonoExtModemManager::availableModemsChanged, this,
             [this](const QStringList &modems) {
-        const bool available = !modems.isEmpty();
-        if (d->hasModems != available) {
-            d->hasModems = available;
-            d->writeMaskedSettings();
-            emit blockedShortcutsChanged();
-        }
+        d->setHasModems(!modems.isEmpty());
     });
     connect(d->modems.data(), &QOfonoExtModemManager::validChanged, this, [this](bool valid) {
-        const bool available = valid && !d->modems->availableModems().isEmpty();
-        if (d->hasModems != available) {
-            d->hasModems = available;
-            d->writeMaskedSettings();
-            emit blockedShortcutsChanged();
-        }
+        d->setHasModems(valid && !d->modems->availableModems().isEmpty());
     });
     connect(d->policy, &Sailfish::AccessPolicy::cameraAppEnabledChanged, this, [this] {
         d->writeMaskedSettings();
