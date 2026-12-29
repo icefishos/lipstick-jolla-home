@@ -256,3 +256,5 @@ _ZN16CoverActionModel7triggerEi ascii! 0x30c 0x310 0x312
 _ZNK16CoverActionModel9roleNamesEv ascii! 0x1e 0x20 0x22
 _ZNK16CoverActionModel9roleNamesEv ascii! 0x36 0x38 0x3a
 _ZlsI9QQmlErrorE6QDebugS1_RK5QListIT_E ascii! 0x30 0x3a 0x3a
+_ZNK13OpenFileAgent9roleNamesEv ascii! 0x7c 0x86 0x8a
+_ZNK13OpenFileAgent9roleNamesEv ascii! 0x90 0x9a 0x9e

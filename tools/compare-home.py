@@ -471,10 +471,10 @@ def read_objects(directory, names, string_groups):
                             and isinstance(index, int)):
                         data_section = elf.get_section(index)
                         if data_section.name.startswith(".bss"):
-                            # A single object spanning the section has the same base.
+                            # A unique object at offset zero identifies the section base.
                             section_objects = {obj.name for obj in symbols.iter_symbols()
                                      if obj["st_shndx"] == index and obj["st_info"]["type"] == "STT_OBJECT"
-                                     and obj["st_value"] == 0 and obj["st_size"] == data_section["sh_size"]}
+                                     and obj["st_value"] == 0 and obj["st_size"]}
                             if len(section_objects) == 1:
                                 name = section_objects.pop()
                     relocs[section["sh_info"]][rel["r_offset"]] = (
