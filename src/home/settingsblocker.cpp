@@ -17,6 +17,7 @@ struct SettingsBlocker::Private
     explicit Private(SettingsBlocker *owner);
 
     QStringList blockedShortcuts() const;
+    QStringList lockscreenShortcuts() const;
     void writeMaskedSettings() const;
 
     SettingsBlocker *owner;
@@ -119,12 +120,17 @@ QStringList SettingsBlocker::blockedShortcuts() const
 
 QStringList SettingsBlocker::lockscreenShortcuts() const
 {
-    const QVariant configured = d->shortcuts.value();
+    return d->lockscreenShortcuts();
+}
+
+QStringList SettingsBlocker::Private::lockscreenShortcuts() const
+{
+    const QVariant configured = shortcuts.value();
     if (!configured.isValid())
         return QStringList();
 
     QStringList shortcuts = configured.toStringList();
-    const QStringList blocked = d->blockedShortcuts();
+    const QStringList blocked = blockedShortcuts();
     for (const QString &entry : blocked)
         shortcuts.removeAll(entry);
     return shortcuts;
