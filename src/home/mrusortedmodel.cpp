@@ -80,12 +80,13 @@ int MruSortedModel::columnCount(const QModelIndex &) const
     return sourceModel() ? sourceModel()->columnCount() : 0;
 }
 
+[[gnu::optimize("no-crossjumping")]]
 QModelIndex MruSortedModel::mapToSource(const QModelIndex &proxyIndex) const
 {
     const int row = proxyIndex.row();
-    if (row >= 0 && row < m_rows.size())
-        return index(m_rows.at(row), 0);
-    return QModelIndex();
+    if (row < 0 || row >= m_rows.size())
+        return QModelIndex();
+    return index(m_rows.at(row), 0);
 }
 
 QModelIndex MruSortedModel::mapFromSource(const QModelIndex &sourceIndex) const
