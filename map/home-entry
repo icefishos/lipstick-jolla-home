@@ -30,3 +30,4 @@ _ZN15QVarLengthArrayIcLi64EEC1Ei 0x31e84 0x32
 _ZN15QVarLengthArrayIcLi48EEC2Ei 0x31e50 0x32
 _ZN15QVarLengthArrayIcLi64EEC2Ei 0x31e84 0x32
 _ZN12_GLOBAL__N_116registerHomeTypeI19MultiPointTouchDragEEiPKciiS3_.isra.0 0x30558 0x2f8
+_GLOBAL__sub_I_main.cpp 0x26b00 0x88

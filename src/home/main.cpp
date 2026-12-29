@@ -65,6 +65,11 @@
 namespace {
 
 constexpr char lipstickModule[] = "com.jolla.lipstick";
+// The main translation unit initializes its own UDisks signal constants.
+[[maybe_unused]] const QString propertiesChangedSignal = QStringLiteral("PropertiesChanged");
+[[maybe_unused]] const QString interfacesAddedSignal = QStringLiteral("InterfacesAdded");
+[[maybe_unused]] const QString interfacesRemovedSignal = QStringLiteral("InterfacesRemoved");
+[[maybe_unused]] const QString cryptoBackingDevice = QStringLiteral("CryptoBackingDevice");
 const QString homePath = QStandardPaths::writableLocation(QStandardPaths::HomeLocation);
 
 template<class T>
