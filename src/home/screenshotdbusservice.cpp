@@ -118,10 +118,11 @@ void ScreenshotDBusService::saveScreenshot(const QString &path)
     }
 
     HomeApplication::instance()->takeScreenshot(destination);
-    NotificationManager *manager = NotificationManager::instance(true);
+    const QString body = qtTrId("lipstick_jolla-screenshot_captured");
     QVariantHash hints;
     hints.insert(LipstickNotification::HINT_TRANSIENT, true);
     hints.insert(LipstickNotification::HINT_URGENCY, 2);
+    NotificationManager *manager = NotificationManager::instance(false);
     manager->Notify(manager->systemApplicationName(), 0, "icon-lock-information", QString(),
-                    qtTrId("lipstick_jolla-screenshot_captured"), QStringList(), hints, -1);
+                    body, QStringList(), hints, -1);
 }
