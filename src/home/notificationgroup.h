@@ -150,3 +150,9 @@ private:
     bool m_hasUserRemovableMembers = false;
     QVariantList m_remoteActions;
 };
+
+extern template __attribute__((noinline)) int qRegisterNormalizedMetaType<QList<QObject *>>(
+        const QByteArray &, QList<QObject *> *, QtPrivate::MetaTypeDefinedHelper<QList<QObject *>, true>::DefinedType);
+
+extern template __attribute__((noinline)) int qRegisterNormalizedMetaType<QList<uint>>(
+        const QByteArray &, QList<uint> *, QtPrivate::MetaTypeDefinedHelper<QList<uint>, true>::DefinedType);
