@@ -281,3 +281,5 @@ _ZN21StorageDeviceListenerC2EP7QObject ascii! 0x196 0x1a0 0x1a2
 _ZN21StorageDeviceListenerC2EP7QObject ascii! 0x334 0x33c 0x33e
 _ZN21StorageDeviceListenerC2EP7QObject ascii! 0x434 0x43c 0x43e
 _Z13memoryCardLogv ascii! 0x2c 0x34 0x36
+_ZN12_GLOBAL__N_122notifyScreenshotDeniedEv ascii! 0xee 0xf2 0xf4
+_ZN12_GLOBAL__N_122notifyScreenshotDeniedEv ascii! 0x100 0x10a 0x10e

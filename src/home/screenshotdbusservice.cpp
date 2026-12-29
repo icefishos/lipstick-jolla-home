@@ -17,14 +17,15 @@
 
 namespace {
 
-void notifyScreenshot(const QString &icon, const QString &body, const QString &sound = QString())
+void notifyScreenshotDenied()
 {
-    NotificationManager *manager = NotificationManager::instance();
-    const QVariantHash hints{
-        {LipstickNotification::HINT_TRANSIENT, true},
-        {LipstickNotification::HINT_URGENCY, 2}
-    };
-    manager->Notify(manager->systemApplicationName(), 0, icon, sound, body, QStringList(), hints, -1);
+    NotificationManager *manager = NotificationManager::instance(true);
+    QVariantHash hints;
+    hints.insert(LipstickNotification::HINT_TRANSIENT, true);
+    hints.insert(LipstickNotification::HINT_URGENCY, 2);
+    manager->Notify(manager->systemApplicationName(), 0, "icon-system-warning", QString(),
+                    qtTrId("lipstick-jolla-home-screenshot_denied_due_to_security_policy"),
+                    QStringList(), hints, -1);
 }
 
 }
@@ -66,8 +67,7 @@ void ScreenshotDBusService::saveScreenshot(const QString &path)
     uint pid = 0;
     if (!callerAllowed(pid)) {
         sendErrorReply(QDBusError::AccessDenied, QString("PID %1 is not in privileged group").arg(pid));
-        notifyScreenshot("icon-system-warning",
-                         qtTrId("lipstick-jolla-home-screenshot_denied_due_to_security_policy"), "default");
+        notifyScreenshotDenied();
         return;
     }
 
@@ -75,8 +75,7 @@ void ScreenshotDBusService::saveScreenshot(const QString &path)
         qWarning() << "Screenshot requested over D-Bus but policy disallowed";
         if (calledFromDBus())
             sendErrorReply(QDBusError::AccessDenied, QStringLiteral("Screenshot not allowed by policy"));
-        notifyScreenshot("icon-system-warning",
-                         qtTrId("lipstick-jolla-home-screenshot_denied_due_to_security_policy"), "default");
+        notifyScreenshotDenied();
         return;
     }
 
@@ -119,5 +118,10 @@ void ScreenshotDBusService::saveScreenshot(const QString &path)
     }
 
     HomeApplication::instance()->takeScreenshot(destination);
-    notifyScreenshot("icon-lock-information", qtTrId("lipstick_jolla-screenshot_captured"));
+    NotificationManager *manager = NotificationManager::instance(true);
+    QVariantHash hints;
+    hints.insert(LipstickNotification::HINT_TRANSIENT, true);
+    hints.insert(LipstickNotification::HINT_URGENCY, 2);
+    manager->Notify(manager->systemApplicationName(), 0, "icon-lock-information", QString(),
+                    qtTrId("lipstick_jolla-screenshot_captured"), QStringList(), hints, -1);
 }
