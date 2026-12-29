@@ -23,7 +23,6 @@ signals:
 private:
     friend class SettingsUpdater;
     QStringList blockedShortcuts() const;
-    void updateBlockedShortcuts();
     struct Private;
     Private *d;
 };

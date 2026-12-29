@@ -27,6 +27,14 @@ struct SettingsBlocker::Private
     bool hasModems;
 };
 
+__attribute__((always_inline)) inline void SettingsBlocker::Private::writeMaskedSettings() const
+{
+    const QStringList blocked = blockedShortcuts();
+    MDConfItem masked("/apps/jolla-settings/maskedSettings");
+    masked.set(blocked);
+    masked.sync();
+}
+
 SettingsBlocker::Private::Private(SettingsBlocker *owner)
     : owner(owner)
     , policy(new Sailfish::AccessPolicy)
@@ -89,21 +97,36 @@ QStringList SettingsBlocker::Private::blockedShortcuts() const
     return blocked;
 }
 
-void SettingsBlocker::Private::writeMaskedSettings() const
-{
-    MDConfItem masked("/apps/jolla-settings/maskedSettings");
-    masked.set(blockedShortcuts());
-    masked.sync();
-}
-
 SettingsBlocker::SettingsBlocker(QObject *parent)
     : QObject(parent)
     , d(new Private(this))
 {
-    connect(d->modems.data(), &QOfonoExtModemManager::validChanged, this, &SettingsBlocker::updateBlockedShortcuts);
-    connect(d->modems.data(), &QOfonoExtModemManager::availableModemsChanged, this, &SettingsBlocker::updateBlockedShortcuts);
-    connect(d->policy, &Sailfish::AccessPolicy::cameraAppEnabledChanged, this, &SettingsBlocker::updateBlockedShortcuts);
-    connect(d->policy, &Sailfish::AccessPolicy::browserEnabledChanged, this, &SettingsBlocker::updateBlockedShortcuts);
+    connect(d->modems.data(), &QOfonoExtModemManager::availableModemsChanged, this,
+            [this](const QStringList &modems) {
+        const bool available = !modems.isEmpty();
+        if (d->hasModems != available) {
+            d->hasModems = available;
+            d->writeMaskedSettings();
+            emit blockedShortcutsChanged();
+        }
+    });
+    connect(d->modems.data(), &QOfonoExtModemManager::validChanged, this, [this](bool valid) {
+        const bool available = valid && !d->modems->availableModems().isEmpty();
+        if (d->hasModems != available) {
+            d->hasModems = available;
+            d->writeMaskedSettings();
+            emit blockedShortcutsChanged();
+        }
+    });
+    connect(d->policy, &Sailfish::AccessPolicy::cameraAppEnabledChanged, this, [this] {
+        d->writeMaskedSettings();
+        emit blockedShortcutsChanged();
+        emit lockscreenShortcutsChanged();
+    });
+    connect(d->policy, &Sailfish::AccessPolicy::browserEnabledChanged, this, [this] {
+        d->writeMaskedSettings();
+        emit blockedShortcutsChanged();
+    });
     connect(&d->shortcuts, &MDConfItem::valueChanged, this, &SettingsBlocker::lockscreenShortcutsChanged);
 }
 
@@ -134,12 +157,4 @@ QStringList SettingsBlocker::Private::lockscreenShortcuts() const
     for (const QString &entry : blocked)
         shortcuts.removeAll(entry);
     return shortcuts;
-}
-
-void SettingsBlocker::updateBlockedShortcuts()
-{
-    d->hasModems = d->modems->valid() && !d->modems->availableModems().isEmpty();
-    d->writeMaskedSettings();
-    emit blockedShortcutsChanged();
-    emit lockscreenShortcutsChanged();
 }
